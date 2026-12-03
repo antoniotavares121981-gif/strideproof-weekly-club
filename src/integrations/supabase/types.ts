@@ -22,10 +22,11 @@ export type Database = {
           nome: string
           objetivo: string
           plano_enviado: Json | null
-          rascunho: Json
+          rascunho: NonNullable<Json>
           token: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           enviado_em?: string | null
@@ -33,7 +34,7 @@ export type Database = {
           nome: string
           objetivo?: string
           plano_enviado?: Json | null
-          rascunho?: Json
+          rascunho?: NonNullable<Json>
           token?: string
           whatsapp: string
         }
@@ -44,7 +45,7 @@ export type Database = {
           nome?: string
           objetivo?: string
           plano_enviado?: Json | null
-          rascunho?: Json
+          rascunho?: NonNullable<Json>
           token?: string
           whatsapp?: string
         }
@@ -57,6 +58,7 @@ export type Database = {
           updated_at: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           id?: number
           nome?: string
@@ -77,16 +79,17 @@ export type Database = {
           enviado_em: string | null
           id: string
           plano_enviado: Json | null
-          rascunho: Json
+          rascunho: NonNullable<Json>
           semana: string
           tema: string
         }
+        ComputedFields: never
         Insert: {
           aluno_id: string
           enviado_em?: string | null
           id?: string
           plano_enviado?: Json | null
-          rascunho?: Json
+          rascunho?: NonNullable<Json>
           semana: string
           tema?: string
         }
@@ -95,7 +98,7 @@ export type Database = {
           enviado_em?: string | null
           id?: string
           plano_enviado?: Json | null
-          rascunho?: Json
+          rascunho?: NonNullable<Json>
           semana?: string
           tema?: string
         }
@@ -128,6 +131,7 @@ export type Database = {
           semana: string
           tempo: string
         }
+        ComputedFields: never
         Insert: {
           aluno_id: string
           avaliacao?: Json | null
