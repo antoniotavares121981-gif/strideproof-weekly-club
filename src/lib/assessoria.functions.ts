@@ -3,14 +3,14 @@ import { z } from "zod";
 
 import { avaliarHermes } from "./envios";
 import { avaliacaoLiberada, horarioLiberacao, semanaAtual } from "./semanas";
-import { completarSemana, diasPreenchidos, diaVazio, erroPlano, type AvaliacaoSalva, type DiaPlano, type Feito } from "./treino";
+import { completarSemana, diasPreenchidos, diaVazio, distanciaPlanejada, erroPlano, type AvaliacaoSalva, type DiaPlano, type Feito } from "./treino";
 
 const db = async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 
 const diaSchema = z.object({
   dia: z.string().min(1).max(20),
   tipo: z.string().trim().max(60).optional(),
-  km: z.string().max(10),
+  km: z.string().max(500),
   tempo: z.string().trim().max(20),
   pace: z.string().trim().max(20),
   detalhes: z.string().max(500),
@@ -47,9 +47,9 @@ export const criarAluno = createServerFn({ method: "POST" })
     z.object({ nome: z.string().trim().min(1).max(50), whatsapp: z.string().trim().min(10).max(20), objetivo: z.string().trim().max(120) }).parse(i),
   )
   .handler(async ({ data }) => {
-    const { error } = await (await db()).from("alunos").insert(data);
+    const { data: aluno, error } = await (await db()).from("alunos").insert(data).select("id").single();
     if (error) throw new Error(error.message);
-    return { ok: true };
+    return { ok: true, id: aluno.id };
   });
 
 export const apagarAluno = createServerFn({ method: "POST" })
@@ -163,7 +163,7 @@ export const enviarFeito = createServerFn({ method: "POST" })
     const em = new Date().toISOString();
     const avaliacao: AvaliacaoSalva = {
       ...avaliarHermes(
-        { tipo: "", km: Number(diaPlano.km.replace(",", ".")), tempo: diaPlano.tempo ?? "", paceMin: diaPlano.pace, paceMax: diaPlano.pace, detalhes: diaPlano.detalhes },
+        { tipo: "", km: distanciaPlanejada(diaPlano.km) ?? Number.NaN, tempo: diaPlano.tempo ?? "", paceMin: diaPlano.pace, paceMax: diaPlano.pace, detalhes: diaPlano.detalhes },
         { km: data.km, tempo: data.tempo, pace: data.pace, em },
         a.nome,
       ),

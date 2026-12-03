@@ -36,6 +36,8 @@ use the editor.
 - WhatsApp sending is a client-side `wa.me` link (professor number fixed; student number per student).
 - Professor sending uses a normal target=_blank anchor; save the sent plan in the original tab without programmatic windows, because mobile browsers must open the actual WhatsApp URL directly.
 - Planned workout time is optional when reading legacy JSON plans, but required on new saves and sends; preserve existing records without inventing durations.
+- Planned workout descriptions accept free text; extract numeric distance only from a number or an explicit km value. Why: avoid rejecting prescriptions or inventing distance comparisons.
+- Professor editors start blank per student/week and load persisted drafts only on request. Why: new prescriptions stay empty without deleting existing records or resetting edits during polling.
 - Bottom menu lives in `src/components/MenuBaixo.tsx`, mounted once in `__root.tsx`.
 - Reuse the student panel on home and the student-list route so both share registration state and the synchronous submission lock against duplicate taps.
 

@@ -72,9 +72,9 @@
   --card-foreground: oklch(0.96 0.025 85);
   --popover: oklch(0.22 0.045 256);
   --popover-foreground: oklch(0.96 0.025 85);
-  --primary: oklch(0.73 0.19 48);
-  --primary-glow: oklch(0.84 0.16 75);
-  --primary-foreground: oklch(0.16 0.04 258);
+  --primary: oklch(0.37 0.1 258);
+  --primary-glow: oklch(0.43 0.11 258);
+  --primary-foreground: oklch(0.99 0 0);
   --secondary: oklch(0.28 0.05 256);
   --secondary-foreground: oklch(0.96 0.025 85);
   --muted: oklch(0.26 0.04 256);
@@ -85,11 +85,11 @@
   --success-foreground: oklch(0.16 0.04 258);
   --destructive: oklch(0.66 0.22 25);
   --destructive-foreground: oklch(0.98 0.01 85);
-  --whatsapp: oklch(0.72 0.17 150);
-  --whatsapp-foreground: oklch(0.16 0.04 258);
+  --whatsapp: var(--primary);
+  --whatsapp-foreground: var(--primary-foreground);
   --border: oklch(0.33 0.05 256);
   --input: oklch(0.36 0.05 256);
-  --ring: oklch(0.73 0.19 48);
+  --ring: oklch(0.65 0.12 250);
   --chart-1: oklch(0.73 0.19 48);
   --chart-2: oklch(0.82 0.19 140);
   --chart-3: oklch(0.86 0.15 88);
@@ -106,7 +106,7 @@
 
   --gradient-sunset: linear-gradient(120deg, var(--primary) 0%, var(--primary-glow) 100%);
   --gradient-night: linear-gradient(180deg, transparent 0%, oklch(0.17 0.04 258 / 0.55) 45%, var(--background) 100%);
-  --gradient-sky: radial-gradient(120% 70% at 50% 0%, oklch(0.32 0.09 40 / 0.55) 0%, transparent 60%);
+  --gradient-sky: none;
   --shadow-glow: 0 18px 40px -12px color-mix(in oklab, var(--primary) 65%, transparent);
   --shadow-card: 0 10px 30px -18px oklch(0 0 0 / 0.7);
 }

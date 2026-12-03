@@ -45,10 +45,22 @@ export function diasPreenchidos(p: DiaPlano[]): DiaPlano[] {
 }
 
 /** Ex.: "4 km a 4:59 /km" */
+export function textoTreino(km: string): string {
+  const texto = km.trim();
+  return /^\d+(?:[.,]\d+)?$/.test(texto) ? `${texto.replace(".", ",")} km` : texto;
+}
+
+/** Só extrai uma distância quando o professor escreveu um número ou marcou km. */
+export function distanciaPlanejada(texto: string): number | undefined {
+  const limpo = texto.trim();
+  const numero = /^\d+(?:[.,]\d+)?$/.test(limpo) ? limpo : limpo.match(/(?:^|[^\d.,])(\d+(?:[.,]\d+)?)\s*km\b/i)?.[1];
+  return numero ? Number(numero.replace(",", ".")) : undefined;
+}
+
 export function resumoDia(d: DiaPlano): string {
   if (d.descanso) return "Descanso";
   if (diaVazio(d)) return "";
-  return `${d.km.replace(".", ",")} km${d.tempo?.trim() ? ` - ${d.tempo.trim()}` : ""} a ${d.pace} /km`;
+  return `${textoTreino(d.km)}${d.tempo?.trim() ? ` - ${d.tempo.trim()}` : ""} a ${d.pace} /km`;
 }
 
 /** Endereço público fixo do app, para o link do aluno funcionar fora do editor. */

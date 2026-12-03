@@ -17,14 +17,14 @@ describe("treino da semana", () => {
     const url = new URL(linkAluno("71 98888-7777", mensagem));
     expect(url.searchParams.get("text")).toBe(mensagem);
     expect(mensagem.split("\n")[0]).toBe("Olá, José! Seu treino da semana chegou!");
-    expect(mensagem).toContain("*SEGUNDA* - 4 km - 20min a 4:59 /km");
-    expect(mensagem).toContain("*QUARTA* - 7 km - 42min a 6:00 /km");
-    expect(mensagem).toContain("*SEXTA* - 10 km - 58min a 5:50 /km");
+    expect(mensagem).toContain("SEGUNDA: 4 km - 20min a 4:59 /km");
+    expect(mensagem).toContain("QUARTA: 7 km - 42min a 6:00 /km");
+    expect(mensagem).toContain("SEXTA: 10 km - 58min a 5:50 /km");
   });
   it("mensagem pro aluno tem os 3 dias e o link dele", () => {
     const m = mensagemEnvioAluno("Luiz", "https://x.app/a/abc", PLANO_PADRAO);
-    expect(m).toContain("SEGUNDA* - 4 km a 4:59 /km");
-    expect(m).toContain("SEXTA* - 10 km a 5:50 /km");
+    expect(m).toContain("SEGUNDA: 4 km a 4:59 /km");
+    expect(m).toContain("SEXTA: 10 km a 5:50 /km");
     expect(m).toContain("https://x.app/a/abc");
   });
   it("abre somente wa.me com número brasileiro e mensagem pronta", () => {
@@ -55,13 +55,13 @@ describe("treino da semana", () => {
 });
 
 import { mensagemEnvioAluno as msgHermes } from "@/lib/treino";
-describe("WhatsApp do professor com Hermes", () => {
-  it("inclui a avaliação salva", () => {
+describe("WhatsApp curto do professor", () => {
+  it("envia só treino e link, sem anexar avaliações antigas", () => {
     const m = msgHermes("Ana", "x", [{ dia: "SEGUNDA", km: "4", tempo: "20min", pace: "4:59", detalhes: "" }], [
       { dia: "SEGUNDA", avaliacao: { acertos: ["Ritmo certo."], erros: ["Correu rápido no final."], melhorar: "Segure o ritmo.", texto: "", em: "" } },
     ]);
     expect(m.startsWith("Olá, Ana! Seu treino da semana chegou!")).toBe(true);
-    expect(m).toContain("AVALIAÇÃO DO HERMES");
-    expect(m).toContain("O que você errou: Correu rápido no final.");
+    expect(m).not.toContain("AVALIAÇÃO DO HERMES");
+    expect(m).not.toContain("O que você errou");
   });
 });

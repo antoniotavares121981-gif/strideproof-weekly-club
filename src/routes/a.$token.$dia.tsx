@@ -15,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { enviarFeito, treinoDoAluno } from "@/lib/assessoria.functions";
 import { reduzirImagem } from "@/lib/imagem";
-import { diaVazio, resumoDia } from "@/lib/treino";
+import { diaVazio, textoTreino } from "@/lib/treino";
 
 export const Route = createFileRoute("/a/$token/$dia")({
   head: () => ({
@@ -94,16 +94,15 @@ function TreinoDia() {
             <p className="font-display text-4xl leading-none">DESCANSO</p>
           ) : (
             <>
-              <p className="font-display text-4xl leading-none">{d.km.replace(".", ",")} KM</p>
+              <p className="break-words font-display text-4xl leading-none">{textoTreino(d.km)}</p>
               {d.tempo ? <p className="text-xl font-bold">Tempo: {d.tempo}</p> : null}
               <p className="text-xl font-bold">Pace: {d.pace} /km</p>
-              <p className="mt-2">{d.detalhes || `Corra ${resumoDia(d)}, mantendo o ritmo constante do começo ao fim.`}</p>
+              {d.detalhes ? <p className="mt-2 whitespace-pre-line break-words">{d.detalhes}</p> : null}
             </>
           )}
         </section>
         {avaliacao ? <div ref={resultado} aria-live="polite"><AvaliacaoHermes avaliacao={avaliacao} /></div> : null}
 
-        {feito && (feito.onde_acertei || feito.onde_errei) ? <div className="rounded-2xl bg-paper p-4 text-paper-foreground">{feito.onde_acertei ? <p><b>Onde eu acertei:</b> {feito.onde_acertei}</p> : null}{feito.onde_errei ? <p><b>Onde eu errei:</b> {feito.onde_errei}</p> : null}</div> : null}
         {feito && !avaliacao ? <p role="status" className="flex items-center gap-2 text-lg font-bold"><LoaderCircle className="h-6 w-6 shrink-0 animate-spin" /> 🤖 Hermes está analisando seu treino...</p> : null}
         {feito && avaliacao ? <ExcluirTreino id={feito.id} token={token} /> : null}
         {feito ? <Button asChild variant="whatsapp" size="xl" className="h-auto min-h-16 w-full whitespace-normal"><a href={linkProfessor(`Novo treino de ${data.nome} - ${feito.km} km, ${feito.tempo}, ${feito.pace || "-"} /km`)} target="_blank" rel="noopener noreferrer"><Send /> AVISAR O PROFESSOR NO WHATSAPP</a></Button> : null}
@@ -116,7 +115,6 @@ function TreinoDia() {
                 <Input
                   id={c}
                   inputMode={c === "km" ? "decimal" : "text"}
-                  placeholder={c === "km" ? "4" : c === "tempo" ? "20:30" : "5:05"}
                   maxLength={10}
                   value={f[c]}
                   onChange={(e) => setF({ ...f, [c]: e.target.value })}

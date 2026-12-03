@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, ChevronRight, Trash2, UserPlus } from "lucide-react";
 import { useRef, useState } from "react";
@@ -27,17 +27,19 @@ export const Route = createFileRoute("/alunos/")({
 });
 
 export function Alunos({ mostrarBotao = true }: { mostrarBotao?: boolean } = {}) {
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const listar = useServerFn(listarAlunos);
   const criar = useServerFn(criarAluno);
   const apagar = useServerFn(apagarAluno);
   const { data: alunos, isLoading } = useQuery({ queryKey: ["alunos"], queryFn: () => listar() });
   const [f, setF] = useState({ nome: "", whatsapp: "", objetivo: "" });
+  const [novoAluno, setNovoAluno] = useState(false);
   const salvando = useRef(false);
 
   const cadastro = useMutation({
     mutationFn: () => criar({ data: f }),
-    onSuccess: () => { setF({ nome: "", whatsapp: "", objetivo: "" }); toast.success("Aluno cadastrado!"); qc.invalidateQueries({ queryKey: ["alunos"] }); },
+    onSuccess: (aluno) => { setF({ nome: "", whatsapp: "", objetivo: "" }); toast.success("Aluno cadastrado!"); qc.invalidateQueries({ queryKey: ["alunos"] }); navigate({ to: "/alunos/$id", params: { id: aluno.id } }); },
     onError: () => toast.error("Não deu pra salvar. Tente de novo."),
     onSettled: () => { salvando.current = false; },
   });
@@ -84,22 +86,24 @@ export function Alunos({ mostrarBotao = true }: { mostrarBotao?: boolean } = {})
             </li>
           ))}
         </ul>
-        <form onSubmit={cadastrar} className="space-y-3 rounded-2xl bg-secondary p-4">
-          <p className="font-display text-2xl text-secondary-foreground">CADASTRAR ALUNO</p>
+        <div className="space-y-3 rounded-lg bg-secondary p-4">
+          <Button type="button" variant="hero" size="xl" className="h-auto min-h-16 whitespace-normal" aria-expanded={novoAluno} onClick={() => setNovoAluno((aberto) => !aberto)}>+ NOVO ALUNO + TREINO</Button>
+        {novoAluno ? <form onSubmit={cadastrar} className="space-y-3">
           <div className="space-y-1">
             <Label htmlFor="nome">NOME</Label>
             <Input id="nome" maxLength={50} value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} className="h-12" />
           </div>
           <div className="space-y-1">
             <Label htmlFor="zap">NÚMERO DO WHATSAPP</Label>
-            <Input id="zap" inputMode="tel" placeholder="71 98888-7777" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} className="h-12" />
+            <Input id="zap" inputMode="tel" value={f.whatsapp} onChange={(e) => setF({ ...f, whatsapp: e.target.value })} className="h-12" />
           </div>
           <div className="space-y-1">
             <Label htmlFor="obj">OBJETIVO</Label>
-            <Input id="obj" maxLength={120} placeholder="Ex.: correr 10 km" value={f.objetivo} onChange={(e) => setF({ ...f, objetivo: e.target.value })} className="h-12" />
+            <Input id="obj" maxLength={120} value={f.objetivo} onChange={(e) => setF({ ...f, objetivo: e.target.value })} className="h-12" />
           </div>
            <Button type="submit" variant="hero" size="lg" className="w-full" disabled={cadastro.isPending}><UserPlus /> {cadastro.isPending ? "SALVANDO..." : "SALVAR"}</Button>
-        </form>
+        </form> : null}
+        </div>
       </div>
     </main>
   );

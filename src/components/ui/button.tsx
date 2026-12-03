@@ -16,7 +16,7 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-sunset text-primary-foreground font-display text-2xl tracking-wider shadow-glow hover:brightness-110 active:scale-[0.98] transition-all",
+        hero: "bg-primary text-primary-foreground font-display text-2xl shadow-sm hover:brightness-110 active:scale-[0.98] transition-all",
         success:
           "bg-success text-success-foreground font-display text-xl tracking-wider shadow-sm hover:brightness-110 active:scale-[0.98]",
         whatsapp:

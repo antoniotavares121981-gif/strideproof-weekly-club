@@ -19,3 +19,11 @@
 - [ ] Hold new Hermes evaluations for professor review; schedule release after 120 seconds with send-now/cancel controls.
 - [ ] Add confirmed owner-scoped workout deletion and professor week clearing; resolve protection of professor deletion actions.
 - [ ] Verify week rollover, history, delayed visibility, cancellation and deletion across professor/student views.
+
+## Pacote final do painel
+- [x] Simplificar a caixa de novo aluno e usar azul-escuro no cabeçalho e nos botões.
+- [x] Abrir o editor vazio, aceitar texto livre em Treino / KM e preservar treinos salvos.
+- [x] Ocultar a repetição das respostas do aluno; manter a tela do professor separada.
+- [ ] Confirmar o significado de pedidos no site — aguarda resposta do usuário.
+- [ ] Confirmar qual soma automática de tempo é desejada — aguarda resposta do usuário.
+- [x] Verificar o painel e a ficha do aluno no celular.

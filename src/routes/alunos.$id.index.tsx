@@ -47,8 +47,9 @@ function TelaAluno() {
   const envioEmCurso = useRef(false);
 
   useEffect(() => {
-    if (rascunho) setPlano(rascunho);
-  }, [rascunho]);
+    setPlano(completarSemana([]));
+    setErro(null);
+  }, [id, data?.semana]);
   useEffect(() => { if (data) setTema(data.tema); }, [data?.tema, data?.semana]);
   function escolherSemana(s: string) { setErro(null); setSemana(s); }
 
@@ -123,35 +124,36 @@ function TelaAluno() {
         <Button variant="hero" size="xl" className="h-auto min-h-20 w-full whitespace-normal text-2xl" onClick={() => document.getElementById("plano-semana")?.scrollIntoView({ behavior: "smooth" })}><CalendarDays /> 📅 VER TREINO DA SEMANA</Button>
         <ControleSemana semana={data.semana} atual={data.atual} mudar={escolherSemana} historico={data.historico} />
         <ExcluirTreino id={id} semana={data.semana} limpar />
-        <div className="space-y-2"><Label htmlFor="tema" className="font-display text-3xl">🎯 TEMA DA SEMANA</Label><Input id="tema" value={tema} maxLength={120} onChange={(e) => setTema(e.target.value)} className="h-16 text-xl" placeholder="Semana de Base" /></div>
+         <div className="space-y-2"><Label htmlFor="tema" className="font-display text-3xl">🎯 TEMA DA SEMANA</Label><Input id="tema" value={tema} maxLength={120} onChange={(e) => setTema(e.target.value)} className="h-16 text-xl" /></div>
         <section id="plano-semana" className="space-y-3">
           <h2 className="font-display text-3xl text-foreground">TREINO PLANEJADO DA SEMANA</h2>
+          {rascunho?.some((d) => d.descanso || d.km || d.tempo || d.pace || d.detalhes) ? <Button type="button" variant="outline" onClick={() => setPlano(completarSemana(rascunho))}>VER TREINO SALVO</Button> : null}
           {plano.map((d, i) => (
             <div key={i} className="space-y-2 rounded-2xl bg-paper p-4 text-paper-foreground shadow-card">
               <div className="flex items-center justify-between">
                 <h3 className="font-display text-2xl">{d.dia}</h3>
-                <Button type="button" variant={d.descanso ? "secondary" : "outline"} size="sm" aria-label={`Descanso / Sem treino - ${d.dia}`} aria-pressed={Boolean(d.descanso)} onClick={() => alternarDescanso(i)}>Descanso / Sem treino</Button>
+                <Button type="button" variant={d.descanso ? "secondary" : "outline"} className="text-foreground" size="sm" aria-label={`Descanso / Sem treino - ${d.dia}`} aria-pressed={Boolean(d.descanso)} onClick={() => alternarDescanso(i)}>Descanso / Sem treino</Button>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <div className="space-y-1">
-                  <Label htmlFor={`km${i}`} className="text-paper-muted">DISTÂNCIA (km)</Label>
-                  <Input id={`km${i}`} disabled={d.descanso} inputMode="decimal" placeholder="4" value={d.km} onChange={(e) => mudar(i, "km", e.target.value)} className="h-12 text-lg font-bold" />
+                <div className="col-span-2 space-y-1">
+                  <Label htmlFor={`km${i}`} className="text-paper-muted">Treino / KM</Label>
+                  <Input id={`km${i}`} disabled={d.descanso} type="text" maxLength={500} value={d.km} onChange={(e) => mudar(i, "km", e.target.value)} className="h-12 text-lg font-bold" />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor={`tempo${i}`} className="text-paper-muted">TEMPO</Label>
-                  <Input id={`tempo${i}`} disabled={d.descanso} placeholder="20min" maxLength={20} value={d.tempo ?? ""} onChange={(e) => mudar(i, "tempo", e.target.value)} className="h-12 text-lg font-bold" />
+                  <Input id={`tempo${i}`} disabled={d.descanso} maxLength={20} value={d.tempo ?? ""} onChange={(e) => mudar(i, "tempo", e.target.value)} className="h-12 text-lg font-bold" />
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor={`pace${i}`} className="text-paper-muted">RITMO (/km)</Label>
-                  <Input id={`pace${i}`} disabled={d.descanso} placeholder="5:30" value={d.pace} onChange={(e) => mudar(i, "pace", e.target.value)} className="h-12 text-lg font-bold" />
+                  <Input id={`pace${i}`} disabled={d.descanso} value={d.pace} onChange={(e) => mudar(i, "pace", e.target.value)} className="h-12 text-lg font-bold" />
                 </div>
               </div>
-              <Textarea aria-label={`Detalhes do treino ${i + 1}`} maxLength={500} placeholder="Detalhes (opcional): aquecimento, tiros, dicas..." value={d.detalhes} onChange={(e) => mudar(i, "detalhes", e.target.value)} />
+              <Textarea aria-label={`Detalhes do treino ${i + 1}`} maxLength={500} value={d.detalhes} onChange={(e) => mudar(i, "detalhes", e.target.value)} />
               {resumoDia(d) ? <p className="font-bold">{d.dia} - {resumoDia(d)}</p> : null}
             </div>
           ))}
           {erro ? <p role="alert" className="text-destructive">{erro}</p> : null}
-          <Button type="button" variant="outline" size="lg" className="w-full" onClick={guardar}>SALVAR SEM ENVIAR</Button>
+          <Button type="button" variant="hero" size="xl" className="w-full" onClick={guardar}>SALVAR TREINO</Button>
           <p className="text-sm text-muted-foreground">
             {aluno.enviado_em ? `Último envio: ${new Date(aluno.enviado_em).toLocaleString("pt-BR")}` : "O aluno ainda não recebeu nenhum treino."}
           </p>
