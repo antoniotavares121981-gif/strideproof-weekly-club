@@ -16,8 +16,10 @@ export type Database = {
     Tables: {
       alunos: {
         Row: {
+          cadastro_em: string | null
           created_at: string
           enviado_em: string | null
+          foto: string | null
           id: string
           nome: string
           objetivo: string
@@ -28,8 +30,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          cadastro_em?: string | null
           created_at?: string
           enviado_em?: string | null
+          foto?: string | null
           id?: string
           nome: string
           objetivo?: string
@@ -39,8 +43,10 @@ export type Database = {
           whatsapp: string
         }
         Update: {
+          cadastro_em?: string | null
           created_at?: string
           enviado_em?: string | null
+          foto?: string | null
           id?: string
           nome?: string
           objetivo?: string
@@ -115,6 +121,7 @@ export type Database = {
       treinos_feitos: {
         Row: {
           aluno_id: string
+          atualizado_em: string | null
           avaliacao: Json | null
           created_at: string
           dia: string
@@ -134,6 +141,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aluno_id: string
+          atualizado_em?: string | null
           avaliacao?: Json | null
           created_at?: string
           dia: string
@@ -152,6 +160,7 @@ export type Database = {
         }
         Update: {
           aluno_id?: string
+          atualizado_em?: string | null
           avaliacao?: Json | null
           created_at?: string
           dia?: string

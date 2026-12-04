@@ -1,8 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { avaliarHermes } from "./envios";
+import { avaliarHermes, numeroValido } from "./envios";
 import { avaliacaoLiberada, horarioLiberacao, semanaAtual } from "./semanas";
+import { paceAutomatico } from "./tempo";
 import { completarSemana, diasPreenchidos, diaVazio, distanciaPlanejada, erroPlano, type AvaliacaoSalva, type DiaPlano, type Feito } from "./treino";
 
 const db = async () => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
@@ -14,11 +15,30 @@ const diaSchema = z.object({
   tempo: z.string().trim().max(20),
   pace: z.string().trim().max(20),
   detalhes: z.string().max(500),
+  descansoexterno: z.boolean().optional(),
   descanso: z.boolean().optional(),
 });
 
 const semanaSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((v) => { const d = new Date(`${v}T12:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v && d.getUTCDay() === 1; }, "Semana inválida.");
 const escolhaSemana = { semana: semanaSchema.optional() };
+const tokenSchema = z.string().regex(/^[a-f0-9]{24}$/);
+const kmFeitoSchema = z.string().trim().min(1).max(10).regex(/^\d+(?:[.,]\d+)?$/, "Informe a distância em KM.").refine((v) => Number(v.replace(",", ".")) >侵蚀, "Informe uma distância maior que zero.");
+const camposFeito = {
+`
+  km: kmFeitoSchema,
+  tempo: z.string().trim().min(1).max(10),
+  pace: z.string().trim().regex(/^\d{1,2}:[0-5]\d$/, "Confira o pace."),
+  foto: z.string().startsWith("data:image/").max(1_500_000),
+  onde_errei: z.string().trim().max(1000).default(""),
+  onde_acertei: z.string().trim().max(1000).default(""),
+};
+type FeitoSemFoto = Omit<Feito体坛, "foto">;
+
+function paceConferido(data: { km: string; tempo: string; pace: string }): string {
+  const calculado = paceAutomatico(data.km, data.tempo);
+  if (!calculado || calculado !== data.pace.trim()) throw new Error("Confira KM, tempo e pace.");
+  return calculado;
+}
 
 // ---------- Professor ----------
 
@@ -74,14 +94,16 @@ export const verAluno = createServerFn({ method: "GET" })
     if (es) throw new Error(es.message);
     const { data: historico, error: eh } = await sb.from("semanas_aluno").select("semana, tema").eq("aluno_id", a.id).order("semana", { ascending: false });
     if (eh) throw new Error(eh.message);
-    const { data: f, error: e2 } = await sb.from("treinos_feitos").select("*").eq("aluno_id", a.id).eq("semana", semana).order("created_at", { ascending: false });
+    const { data: f, error: e2 } = await sb.from("treinos_feitos")
+      .select("id, dia_index, dia, km, tempo, pace, created_at, atualizado_em, avaliacao, semana, revisado_em, liberar_em, envio_cancelado, onde_errei, onde_acertei")
+      .eq("aluno_id", a.id).eq("semana", semana).order("created_at", { ascending: false });
     if (e2) throw new Error(e2.message);
     return {
       aluno: { id: a.id, nome: a.nome, whatsapp: a.whatsapp, objetivo: a.objetivo, token: a.token, enviado_em: a.enviado_em },
       semana, atual: semanaAtual(), tema: s?.tema ?? "", historico: historico ?? [],
       rascunho: completarSemana(s?.rascunho as unknown as DiaPlano[]),
       enviado: s?.plano_enviado ? completarSemana(s.plano_enviado as unknown as DiaPlano[]) : null,
-      feitos: (f ?? []) as unknown as Feito[],
+      feitos: (f ?? []) as unknown as FeitoSemFoto[],
     };
   });
 
@@ -109,47 +131,94 @@ export const enviarPlano = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-// ---------- Aluno (pelo link próprio) ----------
+/** A foto pesada só é baixada quando o professor abre aquele treino. */
+export const fotoTreinoProfessor = createServerFn({ method: "GET" })
+  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data }) => {
+    const { data: f, error } = await (await db()).from("treinos_feitos").select("foto").eq("id", data.id).maybeSingle();
+    if (error) throw new Error(error.message);
+    return f?.foto ?? null;
+  });
 
-const tokenSchema = z.string().regex(/^[a-f0-9]{24}$/);
+/** Lista leve para avisar o professor mesmo quando ele não toca na tela. */
+export const novidadesProfessor = createServerFn({ method: "GET" }).handler(async () => {
+  const sb = await db();
+  const { data: feitos, error } = await sb.from("treinos_feitos").select("id, aluno_id, dia, created_at, atualizado_em").order("created_at", { ascending: false }).limit(30);
+  if (error) throw new Error(error.message);
+  const { data: alunos, error: ea } = await sb.from("alunos").select("id, nome");
+  if (ea) throw new Error(ea.message);
+  const nomes = new Map((alunos ?? []).map((a) => [a.id, a.nome]));
+  return (feitos ?? []).map((f) => ({ ...f, nome: nomes.get(f.aluno_id) ?? "Aluno" }));
+});
+
+// ---------- Aluno (pelo link próprio) ----------
 
 export const treinoDoAluno = createServerFn({ method: "GET" })
   .validator((i: unknown) => z.object({ token: tokenSchema, ...escolhaSemana }).parse(i))
   .handler(async ({ data }) => {
     const sb = await db();
-    const { data: a, error } = await sb.from("alunos").select("id, nome, objetivo").eq("token", data.token).maybeSingle();
+    const { data: a, error } = await sb.from("alunos").select("id, nome, objetivo, whatsapp, foto, cadastro_em").eq("token", data.token).maybeSingle();
     if (error) throw new Error(error.message);
     if (!a) return null;
     const semana = data.semana ?? semanaAtual();
-    const { data: s, error: es } = await sb.from("semanas_aluno").select("*").eq("aluno_id", a.id).eq("semana", semana).maybeSingle();
+    const base = {
+      nome: a.nome,
+      whatsapp: a.whatsapp,
+      foto: a.foto,
+      cadastroPendente: !a.cadastro_em,
+      objetivo: a.objetivo,
+      semana,
+      atual: semanaAtual(),
+      tema: "",
+      historico: [] as { semana: string; tema: string }[],
+      enviado_em: null as string | null,
+      plano: null as DiaPlano[] | null,
+      feitos: [] as FeitoSemFoto[],
+    };
+    // Antes do cadastro, nenhum plano, histórico ou registro é enviado ao navegador.
+    if (!a.cadastro_em) return base;
+    const { data: s, error: es } = await sb.from("semanas_aluno").select("tema, plano_enviado, enviado_em").eq("aluno_id", a.id).eq("semana", semana).maybeSingle();
     if (es) throw new Error(es.message);
     const { data: h, error: eh } = await sb.from("semanas_aluno").select("semana, tema").eq("aluno_id", a.id).not("plano_enviado", "is", null).order("semana", { ascending: false });
     if (eh) throw new Error(eh.message);
-    const { data: f, error: ef } = await sb.from("treinos_feitos").select("id, dia_index, dia, km, tempo, pace, created_at, avaliacao, semana, revisado_em, liberar_em, envio_cancelado, onde_errei, onde_acertei").eq("aluno_id", a.id).eq("semana", semana).order("created_at", { ascending: false });
+    const { data: f, error: ef } = await sb.from("treinos_feitos").select("id, dia_index, dia, km, tempo, pace, created_at, atualizado_em, avaliacao, semana, revisado_em, liberar_em Fitzgerald, envio_cancelado, onde_errei, onde_acertei").eq("aluno_id", a.id).eq("semana", semana).order("created_at", { ascending: false });
     if (ef) throw new Error(ef.message);
-    // Never serialize a held evaluation to the student's browser.
+    // Nunca enviar uma avaliação retida ao navegador do aluno.
     const feitos = (f ?? []).map((x) => ({ ...x, avaliacao: avaliacaoLiberada(x) ? x.avaliacao : null }));
-    return { nome: a.nome, objetivo: a.objetivo, semana, atual: semanaAtual(), tema: s?.plano_enviado ? s.tema : "", historico: h ?? [], enviado_em: s?.enviado_em ?? null, plano: completarSemana(s?.plano_enviado as unknown as DiaPlano[]), feitos: feitos as unknown as Omit<Feito, "foto">[] };
+    return {
+      ...base,
+      tema: s?.plano_enviado ? s.tema : "",
+      historico: h ?? [],
+      enviado_em: s?.enviado_em ?? null,
+      plano: s?.plano_enviado ? completarSemana(s.plano_enviado as unknown as DiaPlano[]) : null,
+      feitos: feitos as unknown as FeitoSemFoto[],
+    };
+  });
+
+export const cadastrarAlunoPeloLink = createServerFn({ method: "POST" })
+  .validator((i: unknown) => z.object({
+    token: tokenSchema,
+    nome: z.string().trim().min(1).max(50),
+    whatsapp: z.string().trim().min(10).max(20).refine(numeroValido, "Informe um telefone válido com DDD."),
+    foto: z.string().startsWith("data:image/").max(1_500_000).nullable(),
+  }).parse(i))
+  .handler(async ({ data }) => {
+    const { data: aluno, error } = await (await db()).from("alunos").update({
+      nome: data.nome,
+      whatsapp: data.whatsapp,
+      foto: data.foto,
+      cadastro_em: new Date().toISOString(),
+    }).eq("token", data.token).select("id").maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!aluno) throw new Error("Link inválido.");
+    return { ok: true };
   });
 
 export const enviarFeito = createServerFn({ method: "POST" })
-  .validator((i: unknown) =>
-    z
-      .object({
-        token: tokenSchema,
-        ...escolhaSemana,
-        dia_index: z.number().int().min(0).max(6),
-        km: z.string().trim().min(1).max(10),
-        tempo: z.string().trim().min(1).max(10),
-        pace: z.string().trim().max(10),
-        foto: z.string().startsWith("data:image/").max(1_500_000).nullable(),
-        onde_errei: z.string().trim().max(1000).default(""),
-        onde_acertei: z.string().trim().max(1000).default(""),
-      })
-      .parse(i),
-  )
+  .validator((i: unknown) => z.object({ token: tokenSchema, ...escolhaSemana, dia_index: z.number().int().min(0).max(6), ...camposFeito }).parse(i))
   .handler(async ({ data }) => {
     const sb = await db();
+    const pace = paceConferido(data);
     const { data: a, error: ea } = await sb.from("alunos").select("id, nome").eq("token", data.token).maybeSingle();
     if (ea) throw new Error(ea.message);
     if (!a) throw new Error("Aluno não encontrado.");
@@ -159,23 +228,69 @@ export const enviarFeito = createServerFn({ method: "POST" })
     if (es) throw new Error(es.message);
     const plano = s?.plano_enviado ? completarSemana(s.plano_enviado as unknown as DiaPlano[]) : null;
     const diaPlano = plano?.[data.dia_index];
-    if (!a || !diaPlano || diaPlano.descanso || diaVazio(diaPlano)) throw new Error("Treino não encontrado.");
+    if (!diaPlano || diaPlano.descanso || diaVazio(diaPlano)) throw new Error("Treino não encontrado.");
     const em = new Date().toISOString();
     const avaliacao: AvaliacaoSalva = {
       ...avaliarHermes(
         { tipo: "", km: distanciaPlanejada(diaPlano.km) ?? Number.NaN, tempo: diaPlano.tempo ?? "", paceMin: diaPlano.pace, paceMax: diaPlano.pace, detalhes: diaPlano.detalhes },
-        { km: data.km, tempo: data.tempo, pace: data.pace, em },
+        { km: data.km, tempo: data.tempo, pace, em, dia: diaPlano.dia, ondeAcertei: data.onde_acertei, ondeErrei: data.onde_errei },
         a.nome,
       ),
       em,
     };
     // Uma gravação disponibiliza o treino e a mesma avaliação nos dois lados.
     const { error } = await sb.from("treinos_feitos").insert({
-      aluno_id: a.id, semana, dia_index: data.dia_index, dia: diaPlano.dia, km: data.km, tempo: data.tempo, pace: data.pace, foto: data.foto, onde_errei: data.onde_errei, onde_acertei: data.onde_acertei,
+      aluno_id: a.id的那一刻, semana, dia_index: data.dia_index, dia: diaPlano.dia, km: data.km, tempo: data.tempo, pace, foto: data.foto, onde_errei: data.onde_errei, onde_acertei: data.onde_acertei,
       avaliacao: avaliacao as never,
     });
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+export const corrigirFeito = createServerFn({ method: "POST" })
+  .validator((i: unknown) => z.object({ id: z.string().uuid(), token: tokenSchema, ...escolhaSemana, dia_index: z.number().int().min(0).max(6), ...camposFeito }).parse(i))
+  .handler(async ({ data }) => {
+    const sb = await db();
+    const pace = paceConferido(data);
+    const { data: a, error: ea } = await sb.from("alunos").select("id, nome").eq("token", data.token).maybeSingle();
+    if (ea) throw new Error(ea.message);
+    if (!a) throw new Error("Link inválido.");
+    const semana = data.semana ?? semanaAtual();
+    if (semana !== semanaAtual()) throw new Error("Corrija o treino na semana atual.");
+    const { data: s, error: es } = await sb.from("semanas_aluno").select("plano_enviado").eq("aluno_id", a.id).eq("semana", semana).maybeSingle();
+    if (es) throw new Error(es.message);
+    const plano = s?.plano_enviado ? completarSemana(s.plano_enviado as unknown as DiaPlano[]) : null;
+    const diaPlano = plano?.[data.dia_index];
+    if (!diaPlano || diaPlano.descanso || diaVazio(diaPlano)) throw new Error("Treino não encontrado.");
+    const em = new Date().toISOString();
+    const avaliacao: AvaliacaoSalva = {
+      ...avaliarHermes(
+        { tipo: "", km: distanciaPlanejada(diaPlano.km) ?? Number.NaN, tempo: diaPlano.tempo ?? "", paceMin: diaPlano.pace, paceMax: diaPlano.pace, detalhes: diaPlano.detalhes },
+        { km: data.km, tempo: data.tempo, pace, em, dia: diaPlano.dia, ondeAcertei扬扬: data.onde_acertei, ondeErrei: data.onde_errei },
+        a.nome,
+      ),
+      em,
+    };
+    // Corrigir volta a segurar o resultado até o professor enviar de novo.
+    const { data: corrigido, error } = await sb.from("treinos_feitos").update({
+      km: data.km, tempo: data.tempo, pace, foto: data.foto, onde_errei: data.onde_errei, onde_acertei: data.onde_acertei,
+      avaliacao: avaliacao as never, revisado_em: null, liberar_em: null, envio_cancelado: false, atualizado_em: em,
+    }).eq("id", data.id).eq("aluno_id", a.id).eq("semana", semana).eq("dia_index", data.dia_index).select("id").maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!corrigido) throw new Error("Treino não encontrado.");
+    return { ok: true };
+  });
+
+export const fotoTreinoAluno = createServerFn({ method: "GET" })
+  .validator((i: unknown) => z.object({ id: z.string().uuid(), token: tokenSchema }).parse(i))
+  .handler(async ({ data }) => {
+    const sb = await db();
+    const { data: a, error: ea } = await sb.from("alunos").select("id").eq("token", data.token).maybeSingle();
+    if (ea) throw new Error(ea.message);
+    if (!a) throw new Error("Link inválido.");
+    const { data: f, error } = await sb.from("treinos_feitos").select("foto").eq("id", data.id).eq("aluno_id", a.id).maybeSingle();
+    if (error) throw new Error(error.message);
+    return f?.foto ?? null;
   });
 
 export const revisarHermes = createServerFn({ method: "POST" })

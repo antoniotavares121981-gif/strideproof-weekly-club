@@ -27,3 +27,13 @@
 - [ ] Confirmar o significado de pedidos no site — aguarda resposta do usuário.
 - [x] Calcular pace ao digitar Km/Tempo e somar o tempo dos treinos da semana na visão do aluno; verificar envio e leitura no celular e computador.
 - [x] Verificar o painel e a ficha do aluno no celular.
+
+## Aplicativo do professor e do aluno no celular
+- [ ] Manter o painel azul-escuro e melhorar botões, campos e carregamento no celular.
+- [ ] Salvar e enviar planos pelo app; usar WhatsApp somente para o primeiro link.
+- [ ] Exigir cadastro do aluno pelo link, com nome, telefone e foto opcional.
+- [ ] Mostrar ao aluno somente dias com treino e exigir KM, tempo, pace e foto das parciais.
+- [ ] Somar KM e tempo nas duas visões; permitir corrigir ou apagar registros.
+- [ ] Avisar dentro do app sobre planos, respostas, correções e resultados; manter os giros de envio e análise.
+- [ ] Tornar as avaliações do Hermes detalhadas, firmes e variadas.
+- [ ] Reduzir o peso das consultas e testar o fluxo completo professor/aluno.

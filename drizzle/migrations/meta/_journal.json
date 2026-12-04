@@ -29,6 +29,13 @@
       "when": 1794826734509,
       "tag": "0003_onde_errei_acertei_professor",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796384740718,
+      "tag": "0004_cadastro_aluno_e_correcoes",
+      "breakpoints": true
     }
   ]
 }
