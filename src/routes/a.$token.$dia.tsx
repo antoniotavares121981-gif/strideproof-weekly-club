@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { enviarFeito, treinoDoAluno } from "@/lib/assessoria.functions";
 import { reduzirImagem } from "@/lib/imagem";
 import { diaVazio, textoTreino } from "@/lib/treino";
+import { paceAutomatico, totalTempoSemana } from "@/lib/tempo";
 
 export const Route = createFileRoute("/a/$token/$dia")({
   head: () => ({
@@ -41,7 +42,8 @@ function TreinoDia() {
   const buscar = useServerFn(treinoDoAluno);
   const enviar = useServerFn(enviarFeito);
   const { data, isLoading } = useQuery({ queryKey: ["meu", token, semana], queryFn: () => buscar({ data: { token, semana } }), refetchInterval: 1000 });
-  const [f, setF] = useState({ km: "", tempo: "", pace: "" });
+  const [campos, setCampos] = useState({ km: "", tempo: "" });
+  const f = { ...campos, pace: paceAutomatico(campos.km, campos.tempo) };
   const [notas, setNotas] = useState({ onde_errei: "", onde_acertei: "" });
   const [foto, setFoto] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
@@ -67,6 +69,7 @@ function TreinoDia() {
     e.preventDefault();
     if (envioEmCurso.current || enviado) return;
     if (!f.km.trim() || !f.tempo.trim()) { toast.error("Preencha Km e Tempo."); return; }
+    if (!f.pace) { toast.error("Confira Km e Tempo."); return; }
     envioEmCurso.current = true;
     setEnviando(true);
     try {
@@ -117,12 +120,14 @@ function TreinoDia() {
                   inputMode={c === "km" ? "decimal" : "text"}
                   maxLength={10}
                   value={f[c]}
-                  onChange={(e) => setF({ ...f, [c]: e.target.value })}
+                  readOnly={c === "pace"}
+                  onChange={(e) => { if (c !== "pace") setCampos((atual) => ({ ...atual, [c]: e.target.value })); }}
                   className="h-16 text-2xl font-semibold"
                 />
               </div>
             ))}
           </div>
+          <p role="status" className="font-semibold">TEMPO TOTAL DA SEMANA: {totalTempoSemana(data.feitos, { dia: d.dia, tempo: f.tempo })}</p>
           {(["onde_acertei", "onde_errei"] as const).map((c) => (
             <div key={c} className="space-y-1">
               <Label htmlFor={c} className="text-lg">{c === "onde_acertei" ? "Onde eu acertei" : "Onde eu errei"}</Label>

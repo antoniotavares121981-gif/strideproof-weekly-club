@@ -12,6 +12,7 @@ import { diaVazio, resumoDia } from "@/lib/treino";
 import { ControleSemana } from "@/components/Semana";
 import { ExcluirTreino } from "@/components/ExcluirTreino";
 import { Button } from "@/components/ui/button";
+import { totalTempoSemana } from "@/lib/tempo";
 
 export const Route = createFileRoute("/a/$token/")({
   head: ({ params }) => ({
@@ -56,6 +57,7 @@ function MeuTreino() {
       </div>
       <SalvarTelaInicial />
       <ControleSemana semana={data.semana} atual={data.atual} mudar={setSemana} historico={data.historico} />
+      <p role="status" className="font-semibold">TEMPO TOTAL DA SEMANA: {totalTempoSemana(data.feitos)}</p>
       <div className="border-l-2 border-primary pl-4"><p className="font-display text-xl">🎯 TEMA DA SEMANA</p><h2 className="font-display text-4xl">{data.tema || "Sem tema definido"}</h2></div>
       {!data.plano ? (
         <p className="rounded-2xl bg-secondary p-4 text-secondary-foreground">O professor ainda não mandou seu treino. Aguarde.</p>

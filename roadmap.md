@@ -25,5 +25,5 @@
 - [x] Abrir o editor vazio, aceitar texto livre em Treino / KM e preservar treinos salvos.
 - [x] Ocultar a repetição das respostas do aluno; manter a tela do professor separada.
 - [ ] Confirmar o significado de pedidos no site — aguarda resposta do usuário.
-- [ ] Confirmar qual soma automática de tempo é desejada — aguarda resposta do usuário.
+- [x] Calcular pace ao digitar Km/Tempo e somar o tempo dos treinos da semana na visão do aluno; verificar envio e leitura no celular e computador.
 - [x] Verificar o painel e a ficha do aluno no celular.

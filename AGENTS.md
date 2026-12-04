@@ -44,3 +44,4 @@ use the editor.
 - Expand plans to seven editor days on read; persist only populated days or explicit JSON `descanso` choices and keep weekday indices stable in student links. Why: blank days must not imply rest or appear as prescriptions.
 - Hermes reminders use pure date-based functions with Bahia calendar dates and distinguish missing records from confirmed absences. Why: avoid inventing attendance or workout execution details.
 - Workout submission saves the automatic Hermes evaluation with the finished workout in one insert and returns it to the student; professor details poll for new records without resetting unchanged drafts. Why: both views receive the same evaluation without manual actions or partial saves.
+- Student pace and weekly time totals use pure helpers in `src/lib/tempo.ts`; live day previews replace that day's saved time. Why: calculations update while typing without duplicate totals or changes to persisted history.

@@ -1,0 +1,31 @@
+import { formatarPace, paraSegundos } from "./envios";
+
+/** Campos incompletos ou inválidos não entram nos cálculos durante a digitação. */
+export function tempoValidoSegundos(tempo: string): number | null {
+  const texto = tempo.trim().toLowerCase();
+  if (!/^(?:\d+(?:[.,]\d+)?(?:\s*min)?|\d+h\s*(?:[0-5]?\d)?(?:m(?:in)?)?|\d+:[0-5]\d|\d+:[0-5]\d:[0-5]\d)$/.test(texto)) return null;
+  const segundos = paraSegundos(texto);
+  return segundos !== null && Number.isFinite(segundos) && segundos > 0 ? segundos : null;
+}
+
+export function paceAutomatico(km: string, tempo: string): string {
+  const texto = km.trim();
+  if (!/^\d+(?:[.,]\d+)?$/.test(texto)) return "";
+  const distancia = Number(texto.replace(",", "."));
+  const segundos = tempoValidoSegundos(tempo);
+  return distancia > 0 && segundos !== null ? formatarPace(segundos / distancia) : "";
+}
+
+type TempoDia = { dia: string; tempo: string };
+
+/** A prévia do dia substitui o mesmo dia salvo, sem somar duas vezes. */
+export function totalTempoSemana(registros: TempoDia[], previa?: TempoDia): string {
+  const segundos = registros
+    .filter((registro) => registro.dia !== previa?.dia)
+    .reduce((total, registro) => total + (tempoValidoSegundos(registro.tempo) ?? 0), 0)
+    + (previa ? tempoValidoSegundos(previa.tempo) ?? 0 : 0);
+  const total = Math.round(segundos);
+  const horas = Math.floor(total / 3600);
+  const minutos = Math.floor((total % 3600) / 60);
+  return `${String(horas).padStart(2, "0")}:${String(minutos).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
