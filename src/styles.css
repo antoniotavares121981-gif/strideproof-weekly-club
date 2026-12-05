@@ -133,6 +133,11 @@
     min-height: 100dvh;
   }
 
+  input,
+  textarea {
+    font-size: 16px;
+  }
+
   h1,
   h2,
   h3 {

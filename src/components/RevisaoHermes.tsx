@@ -8,7 +8,7 @@ import type { Feito } from "@/lib/treino";
 import { Button } from "@/components/ui/button";
 
 /** Professor só libera o resultado; a avaliação do Hermes aparece apenas para o aluno. */
-export function RevisaoHermes({ feito }: { feito: Feito }) {
+export function RevisaoHermes({ feito }: { feito: Omit<Feito, "foto"> }) {
   const [agora, setAgora] = useState(() => Date.now());
   const [ocupado, setOcupado] = useState(false);
   const revisar = useServerFn(revisarHermes);

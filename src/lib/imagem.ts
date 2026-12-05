@@ -1,5 +1,5 @@
 /** Diminui a foto para caber no celular e ir rápido pro robô. */
-export async function reduzirImagem(arquivo: File, ladoMax = 1280, qualidade = 0.82): Promise<string> {
+export async function reduzirImagem(arquivo: File, ladoMax = 960, qualidade = 0.78): Promise<string> {
   if (!arquivo.type.startsWith("image/")) throw new Error("Escolhe uma foto (imagem), por favor.");
   const url = URL.createObjectURL(arquivo);
   try {

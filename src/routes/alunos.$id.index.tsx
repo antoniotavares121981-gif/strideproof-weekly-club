@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { ControleSemana } from "@/components/Semana";
 import { ExcluirTreino } from "@/components/ExcluirTreino";
 import { RevisaoHermes } from "@/components/RevisaoHermes";
+import { FotoTreinoProfessor } from "@/components/FotoTreinoProfessor";
 import { BotaoVoltar, TopoPagina } from "@/components/TopoPagina";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +16,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { enviarPlano, salvarRascunho, verAluno } from "@/lib/assessoria.functions";
 import { linkAluno } from "@/lib/envios";
-import { completarSemana, erroPlano, linkDoAluno, mensagemEnvioAluno, resumoDia, type DiaPlano } from "@/lib/treino";
+import { completarSemana, distanciaPlanejada, erroPlano, linkDoAluno, mensagemPrimeiroLink, resumoDia, type DiaPlano } from "@/lib/treino";
+import { totalDistanciaSemana, totalTempoSemana } from "@/lib/tempo";
 
 export const Route = createFileRoute("/alunos/$id/")({
   head: () => ({
@@ -39,7 +41,7 @@ function TelaAluno() {
   const ver = useServerFn(verAluno);
   const salvar = useServerFn(salvarRascunho);
   const enviar = useServerFn(enviarPlano);
-  const { data, isLoading } = useQuery({ queryKey: ["aluno", id, semana], queryFn: () => ver({ data: { id, semana } }), refetchInterval: 5000 });
+  const { data, isLoading } = useQuery({ queryKey: ["aluno", id, semana], queryFn: () => ver({ data: { id, semana } }), refetchInterval: 3000 });
   const rascunho = data?.rascunho;
   const [plano, setPlano] = useState<DiaPlano[]>(() => completarSemana([]));
   const [erro, setErro] = useState<string | null>(null);
@@ -56,6 +58,7 @@ function TelaAluno() {
   if (isLoading) return <p className="p-6 text-muted-foreground">Carregando...</p>;
   if (!data) return <p className="p-6 text-muted-foreground">Aluno não encontrado.</p>;
   const { aluno, feitos } = data;
+  const distanciasPlanejadas = plano.map((d) => ({ dia: d.dia, km: String(distanciaPlanejada(d.km) ?? "") }));
 
   const mudar = (i: number, campo: keyof DiaPlano, v: string) => {
     setErro(null);
@@ -75,26 +78,6 @@ function TelaAluno() {
       await salvar({ data: { id, semana: data?.semana, tema, plano: plano.map((d) => ({ ...d, tempo: d.tempo ?? "" })) } });
       toast.success("Treino salvo. O aluno ainda não recebeu.");
     } catch { toast.error("Não deu pra salvar. Tente de novo."); }
-  }
-
-  async function mandar(e: React.MouseEvent<HTMLAnchorElement>) {
-    if (envioEmCurso.current) { e.preventDefault(); return; }
-    const aviso = erroPlano(plano);
-    setErro(aviso);
-    if (aviso) { e.preventDefault(); return; }
-    // O link abre diretamente; a página original permanece aberta para salvar o plano.
-    envioEmCurso.current = true;
-    setEnviando(true);
-    try {
-      await enviar({ data: { id, semana: data?.semana, tema, plano: plano.map((d) => ({ ...d, tempo: d.tempo ?? "" })) } });
-      toast.success("TREINO SALVO");
-      qc.invalidateQueries({ queryKey: ["aluno", id] });
-    } catch {
-      toast.error("Não deu pra salvar o treino. Volte e tente de novo antes de enviar a mensagem.");
-    } finally {
-      envioEmCurso.current = false;
-      setEnviando(false);
-    }
   }
 
   async function mandarPeloApp() {
@@ -127,6 +110,10 @@ function TelaAluno() {
          <div className="space-y-2"><Label htmlFor="tema" className="font-display text-3xl">🎯 TEMA DA SEMANA</Label><Input id="tema" value={tema} maxLength={120} onChange={(e) => setTema(e.target.value)} className="h-16 text-xl" /></div>
         <section id="plano-semana" className="space-y-3">
           <h2 className="font-display text-3xl text-foreground">TREINO PLANEJADO DA SEMANA</h2>
+          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-secondary p-3 text-sm font-bold">
+            <p>KM PLANEJADO: {totalDistanciaSemana(distanciasPlanejadas)}</p>
+            <p>TEMPO PLANEJADO: {totalTempoSemana(plano.map((d) => ({ dia: d.dia, tempo: d.tempo ?? "" })))}</p>
+          </div>
           {rascunho?.some((d) => d.descanso || d.km || d.tempo || d.pace || d.detalhes) ? <Button type="button" variant="outline" onClick={() => setPlano(completarSemana(rascunho))}>VER TREINO SALVO</Button> : null}
           {plano.map((d, i) => (
             <div key={i} className="space-y-2 rounded-2xl bg-paper p-4 text-paper-foreground shadow-card">
@@ -161,6 +148,10 @@ function TelaAluno() {
 
         <section className="space-y-3">
           <h2 className="font-display text-3xl text-foreground">TREINOS FEITOS</h2>
+          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-secondary p-3 text-sm font-bold">
+            <p>KM FEITO: {totalDistanciaSemana(feitos)}</p>
+            <p>TEMPO FEITO: {totalTempoSemana(feitos)}</p>
+          </div>
           {feitos.length === 0 ? <p className="text-muted-foreground">Nenhum treino recebido ainda.</p> : null}
           {feitos.map((f) => {
             return (
@@ -170,23 +161,23 @@ function TelaAluno() {
                     <p className="font-display text-2xl leading-none">{f.dia}</p>
                     <span className="inline-flex items-center gap-1 rounded-full bg-success px-3 py-1 text-xs font-bold text-success-foreground"><CheckCircle2 className="h-4 w-4" /> CONCLUÍDO</span>
                   </div>
-                  <p className="mt-1 text-sm text-paper-muted">{new Date(f.created_at).toLocaleString("pt-BR")}</p>
+                  <p className="mt-1 text-sm text-paper-muted">{new Date(f.created_at).toLocaleString("pt-BR")}{f.atualizado_em ? " — corrigido pelo aluno" : ""}</p>
                   {f.onde_acertei ? <p className="mt-2"><b>Onde eu acertei:</b> {f.onde_acertei}</p> : null}
                   {f.onde_errei ? <p className="mt-1"><b>Onde eu errei:</b> {f.onde_errei}</p> : null}
                   <p className="mt-2 font-semibold">{f.km.replace(".", ",")} km - {f.tempo}{f.pace ? ` - ${f.pace} /km` : ""}</p>
-                  {f.foto ? <img src={f.foto} alt={`Foto do treino de ${f.dia}`} className="mt-3 w-full rounded-xl" loading="lazy" /> : <p className="mt-2 text-sm text-paper-muted">Sem foto.</p>}
+                  <FotoTreinoProfessor id={f.id} dia={f.dia} />
                 </div>
                 <RevisaoHermes feito={f} />
               </div>
             );
           })}
         </section>
+        <Button type="button" variant="hero" size="xl" className="h-auto min-h-20 w-full whitespace-normal text-xl" onClick={mandarPeloApp} disabled={enviando}><Smartphone className="h-6 w-6" /> {enviando ? "SALVANDO..." : "SALVAR E ENVIAR"}</Button>
         <Button asChild variant="whatsapp" size="xl" className="min-h-16 h-auto whitespace-normal px-4 py-4 text-center">
-          <a href={linkAluno(aluno.whatsapp, mensagemEnvioAluno(aluno.nome, linkDoAluno(aluno.token), plano, feitos))} target="_blank" rel="noopener noreferrer" onClick={mandar} aria-disabled={enviando}>
-            <Send className="h-6 w-6" /> {enviando ? "SALVANDO..." : "SALVAR E ENVIAR"}
+          <a href={linkAluno(aluno.whatsapp, mensagemPrimeiroLink(aluno.nome, linkDoAluno(aluno.token)))} target="_blank" rel="noopener noreferrer">
+            <Send className="h-6 w-6" /> ENVIAR PRIMEIRO LINK PELO WHATSAPP
           </a>
         </Button>
-        <Button type="button" variant="hero" size="xl" className="h-auto min-h-16 w-full whitespace-normal" onClick={mandarPeloApp} disabled={enviando}><Smartphone className="h-6 w-6" /> MANDAR PELO APP</Button>
         <Button type="button" variant="outline" size="xl" className="mb-8 h-auto min-h-16 w-full whitespace-normal" onClick={copiarLink}><Copy className="h-6 w-6" /> COPIAR LINK</Button>
       </div>
     </main>

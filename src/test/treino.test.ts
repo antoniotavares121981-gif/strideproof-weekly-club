@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLANO_PADRAO, completarSemana, resumoDia, mensagemEnvioAluno, planoValido } from "@/lib/treino";
+import { PLANO_PADRAO, completarSemana, resumoDia, mensagemEnvioAluno, mensagemPrimeiroLink, planoValido } from "@/lib/treino";
 import { linkAluno } from "@/lib/envios";
 
 describe("treino da semana", () => {
@@ -55,6 +55,17 @@ describe("treino da semana", () => {
 });
 
 import { mensagemEnvioAluno as msgHermes } from "@/lib/treino";
+describe("primeiro link do aluno", () => {
+  it("manda cadastro e link em uma linha, sem treino nem avaliação no WhatsApp", () => {
+    const m = mensagemPrimeiroLink("Ana", " https://x.app/a/abc \n");
+    expect(m).toContain("Faça seu cadastro");
+    expect(m).toContain("\nhttps://x.app/a/abc");
+    expect(m).not.toContain("SEGUNDA:");
+    expect(m).not.toContain("AVALIAÇÃO DO HERMES");
+    expect(m.split("\n").at(-1)).toBe("https://x.app/a/abc");
+  });
+});
+
 describe("WhatsApp curto do professor", () => {
   it("envia só treino e link, sem anexar avaliações antigas", () => {
     const m = msgHermes("Ana", "x", [{ dia: "SEGUNDA", km: "4", tempo: "20min", pace: "4:59", detalhes: "" }], [

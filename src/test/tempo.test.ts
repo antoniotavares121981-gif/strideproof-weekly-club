@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { paceAutomatico, totalTempoSemana } from "@/lib/tempo";
+import { paceAutomatico, totalDistanciaSemana, totalTempoSemana } from "@/lib/tempo";
 
 describe("cálculos automáticos do aluno", () => {
   it("calcula pace dividindo o tempo pela distância e recalcula ao mudar os campos", () => {
@@ -18,6 +18,13 @@ describe("cálculos automáticos do aluno", () => {
 
   it("não duplica o tempo do mesmo dia na prévia", () => {
     expect(totalTempoSemana([{ dia: "SEGUNDA", tempo: "30min" }], { dia: "SEGUNDA", tempo: "40min" })).toBe("00:40:00");
+  });
+
+  it("soma KM salvos e a distância digitada sem duplicar o mesmo dia", () => {
+    const registros = [{ dia: "SEGUNDA", km: "5" }, { dia: "QUARTA", km: "7,5" }];
+    expect(totalDistanciaSemana(registros)).toBe("12,5 km");
+    expect(totalDistanciaSemana(registros, { dia: "SEXTA", km: "10" })).toBe("22,5 km");
+    expect(totalDistanciaSemana(registros, { dia: "SEGUNDA", km: "6" })).toBe("13,5 km");
   });
 
   it("não calcula pace para distância zero ou campos incompletos", () => {

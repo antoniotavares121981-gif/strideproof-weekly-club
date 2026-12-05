@@ -21,26 +21,38 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 
 import { enviarFeito } from "@/lib/assessoria.functions";
 
+const fotoValida = "data:image/jpeg;base64,/9j/";
+
 describe("envio com Hermes automático", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.aluno.mockResolvedValue({ data: { id: "aluno", nome: "Ana" }, error: null });
+    mocks.aluno.mockResolvedValue({ data: { id: "aluno", nome: "Ana", cadastro_em: "2026-12-04T12:00:00Z" }, error: null });
     mocks.semana.mockResolvedValue({ data: { plano_enviado: [
       { dia: "QUARTA", km: "7", tempo: "43min", pace: "6:08", detalhes: "" },
     ] }, error: null });
     mocks.insert.mockResolvedValue({ error: null });
   });
 
-  it("salva 7 km em 43 min e pace 6:08 com a mesma avaliação entregue ao aluno", async () => {
-    await enviarFeito({ data: { token: "a".repeat(24), dia_index: 2, km: "7", tempo: "43min", pace: "6:08", foto: null } });
+  it("salva 7 km em 43 min e pace automático 6:09 com a mesma avaliação entregue ao aluno", async () => {
+    await enviarFeito({ data: { token: "a".repeat(24), dia_index: 2, km: "7", tempo: "43min", pace: "6:09", foto: fotoValida } });
     expect(mocks.insert).toHaveBeenCalledTimes(1);
     expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({
-      aluno_id: "aluno", dia: "QUARTA", dia_index: 2, km: "7", tempo: "43min", pace: "6:08", avaliacao: expect.objectContaining({ erros: [] }),
+      aluno_id: "aluno", dia: "QUARTA", dia_index: 2, km: "7", tempo: "43min", pace: "6:09", foto: fotoValida, avaliacao: expect.objectContaining({ erros: [] }),
     }));
+  });
+
+  it("não salva sem a foto das parciais", async () => {
+    await expect(enviarFeito({ data: { token: "a".repeat(24), dia_index: 2, km: "7", tempo: "43min", pace: "6:09", foto: null as never } })).rejects.toThrow();
+    expect(mocks.insert).not.toHaveBeenCalled();
+  });
+
+  it("não aceita pace diferente de tempo dividido por KM", async () => {
+    await expect(enviarFeito({ data: { token: "a".repeat(24), dia_index: 2, km: "7", tempo: "43min", pace: "6:08", foto: fotoValida } })).rejects.toThrow("Confira KM, tempo e pace.");
+    expect(mocks.insert).not.toHaveBeenCalled();
   });
 
   it("não informa sucesso se o treino não puder ser salvo", async () => {
     mocks.insert.mockResolvedValue({ error: { message: "Falha ao salvar" } });
-    await expect(enviarFeito({ data: { token: "a".repeat(24), dia_index: 2, km: "7", tempo: "43min", pace: "6:08", foto: null } })).rejects.toThrow("Falha ao salvar");
+    await expect(enviarFeito({ data: { token: "a".repeat(24), dia_index: 2, km: "7", tempo: "43min", pace: "6:09", foto: fotoValida } })).rejects.toThrow("Falha ao salvar");
   });
 });

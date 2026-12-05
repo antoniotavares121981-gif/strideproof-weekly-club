@@ -17,6 +17,7 @@ export function paceAutomatico(km: string, tempo: string): string {
 }
 
 type TempoDia = { dia: string; tempo: string };
+type DistanciaDia = { dia: string; km: string };
 
 /** A prévia do dia substitui o mesmo dia salvo, sem somar duas vezes. */
 export function totalTempoSemana(registros: TempoDia[], previa?: TempoDia): string {
@@ -28,4 +29,20 @@ export function totalTempoSemana(registros: TempoDia[], previa?: TempoDia): stri
   const horas = Math.floor(total / 3600);
   const minutos = Math.floor((total % 3600) / 60);
   return `${String(horas).padStart(2, "0")}:${String(minutos).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function distanciaValida(km: string): number | null {
+  const texto = km.trim();
+  if (!/^\d+(?:[.,]\d+)?$/.test(texto)) return null;
+  const valor = Number(texto.replace(",", "."));
+  return Number.isFinite(valor) && valor > 0 ? valor : null;
+}
+
+/** Soma somente distâncias numéricas; texto livre do professor nunca vira número inventado. */
+export function totalDistanciaSemana(registros: DistanciaDia[], previa?: DistanciaDia): string {
+  const total = registros
+    .filter((registro) => registro.dia !== previa?.dia)
+    .reduce((soma, registro) => soma + (distanciaValida(registro.km) ?? 0), 0)
+    + (previa ? distanciaValida(previa.km) ?? 0 : 0);
+  return `${String(Number(total.toFixed(2))).replace(".", ",")} km`;
 }

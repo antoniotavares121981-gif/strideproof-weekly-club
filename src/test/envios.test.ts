@@ -39,6 +39,15 @@ describe("regras", () => {
     expect(avaliarHermes(m, { km: "10", tempo: "40min", pace: "", em: "" }).texto).toContain("pace 4:00");
     expect(a.texto.split("\n")).toHaveLength(1);
   });
+  it("Hermes fala bastante, cobra o próximo passo e varia conforme o registro", () => {
+    const registro = { km: "9,7", tempo: "1h00", pace: "6:11", em: "2026-12-04T12:00:00Z", dia: "SEGUNDA" };
+    const a = avaliarHermes(seg, registro, "Ana");
+    const b = avaliarHermes(seg, { ...registro, em: "2026-12-05T12:00:00Z", dia: "QUARTA" }, "Ana");
+    expect(a.texto.length).toBeGreaterThan(500);
+    expect(a.texto).toContain("próximo");
+    expect(a.texto).not.toMatch(/Portaria|disciplina|sessão|análise/i);
+    expect(a.texto).not.toBe(b.texto);
+  });
   it("Hermes: pace rápido demais = erro", () => {
     const a = avaliarHermes(seg, { km: "9,7", tempo: "50:00", pace: "5:09", em: "" });
     expect(a.erros.join()).toContain("mais rápido");

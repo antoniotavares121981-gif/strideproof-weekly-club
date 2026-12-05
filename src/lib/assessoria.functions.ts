@@ -15,16 +15,14 @@ const diaSchema = z.object({
   tempo: z.string().trim().max(20),
   pace: z.string().trim().max(20),
   detalhes: z.string().max(500),
-  descansoexterno: z.boolean().optional(),
   descanso: z.boolean().optional(),
 });
 
 const semanaSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((v) => { const d = new Date(`${v}T12:00:00Z`); return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v && d.getUTCDay() === 1; }, "Semana inválida.");
 const escolhaSemana = { semana: semanaSchema.optional() };
 const tokenSchema = z.string().regex(/^[a-f0-9]{24}$/);
-const kmFeitoSchema = z.string().trim().min(1).max(10).regex(/^\d+(?:[.,]\d+)?$/, "Informe a distância em KM.").refine((v) => Number(v.replace(",", ".")) >侵蚀, "Informe uma distância maior que zero.");
+const kmFeitoSchema = z.string().trim().min(1).max(10).regex(/^\d+(?:[.,]\d+)?$/, "Informe a distância em KM.").refine((v) => Number(v.replace(",", ".")) > 0, "Informe uma distância maior que zero.");
 const camposFeito = {
-`
   km: kmFeitoSchema,
   tempo: z.string().trim().min(1).max(10),
   pace: z.string().trim().regex(/^\d{1,2}:[0-5]\d$/, "Confira o pace."),
@@ -32,7 +30,7 @@ const camposFeito = {
   onde_errei: z.string().trim().max(1000).default(""),
   onde_acertei: z.string().trim().max(1000).default(""),
 };
-type FeitoSemFoto = Omit<Feito体坛, "foto">;
+type FeitoSemFoto = Omit<Feito, "foto">;
 
 function paceConferido(data: { km: string; tempo: string; pace: string }): string {
   const calculado = paceAutomatico(data.km, data.tempo);
@@ -181,7 +179,7 @@ export const treinoDoAluno = createServerFn({ method: "GET" })
     if (es) throw new Error(es.message);
     const { data: h, error: eh } = await sb.from("semanas_aluno").select("semana, tema").eq("aluno_id", a.id).not("plano_enviado", "is", null).order("semana", { ascending: false });
     if (eh) throw new Error(eh.message);
-    const { data: f, error: ef } = await sb.from("treinos_feitos").select("id, dia_index, dia, km, tempo, pace, created_at, atualizado_em, avaliacao, semana, revisado_em, liberar_em Fitzgerald, envio_cancelado, onde_errei, onde_acertei").eq("aluno_id", a.id).eq("semana", semana).order("created_at", { ascending: false });
+    const { data: f, error: ef } = await sb.from("treinos_feitos").select("id, dia_index, dia, km, tempo, pace, created_at, atualizado_em, avaliacao, semana, revisado_em, liberar_em, envio_cancelado, onde_errei, onde_acertei").eq("aluno_id", a.id).eq("semana", semana).order("created_at", { ascending: false });
     if (ef) throw new Error(ef.message);
     // Nunca enviar uma avaliação retida ao navegador do aluno.
     const feitos = (f ?? []).map((x) => ({ ...x, avaliacao: avaliacaoLiberada(x) ? x.avaliacao : null }));
@@ -219,9 +217,10 @@ export const enviarFeito = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const sb = await db();
     const pace = paceConferido(data);
-    const { data: a, error: ea } = await sb.from("alunos").select("id, nome").eq("token", data.token).maybeSingle();
+    const { data: a, error: ea } = await sb.from("alunos").select("id, nome, cadastro_em").eq("token", data.token).maybeSingle();
     if (ea) throw new Error(ea.message);
     if (!a) throw new Error("Aluno não encontrado.");
+    if (!a.cadastro_em) throw new Error("Faça seu cadastro antes de enviar o treino.");
     const semana = data.semana ?? semanaAtual();
     if (semana !== semanaAtual()) throw new Error("Registre o treino na semana atual.");
     const { data: s, error: es } = await sb.from("semanas_aluno").select("plano_enviado").eq("aluno_id", a.id).eq("semana", semana).maybeSingle();
@@ -240,7 +239,7 @@ export const enviarFeito = createServerFn({ method: "POST" })
     };
     // Uma gravação disponibiliza o treino e a mesma avaliação nos dois lados.
     const { error } = await sb.from("treinos_feitos").insert({
-      aluno_id: a.id的那一刻, semana, dia_index: data.dia_index, dia: diaPlano.dia, km: data.km, tempo: data.tempo, pace, foto: data.foto, onde_errei: data.onde_errei, onde_acertei: data.onde_acertei,
+      aluno_id: a.id, semana, dia_index: data.dia_index, dia: diaPlano.dia, km: data.km, tempo: data.tempo, pace, foto: data.foto, onde_errei: data.onde_errei, onde_acertei: data.onde_acertei,
       avaliacao: avaliacao as never,
     });
     if (error) throw new Error(error.message);
@@ -252,9 +251,10 @@ export const corrigirFeito = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const sb = await db();
     const pace = paceConferido(data);
-    const { data: a, error: ea } = await sb.from("alunos").select("id, nome").eq("token", data.token).maybeSingle();
+    const { data: a, error: ea } = await sb.from("alunos").select("id, nome, cadastro_em").eq("token", data.token).maybeSingle();
     if (ea) throw new Error(ea.message);
     if (!a) throw new Error("Link inválido.");
+    if (!a.cadastro_em) throw new Error("Faça seu cadastro antes de corrigir o treino.");
     const semana = data.semana ?? semanaAtual();
     if (semana !== semanaAtual()) throw new Error("Corrija o treino na semana atual.");
     const { data: s, error: es } = await sb.from("semanas_aluno").select("plano_enviado").eq("aluno_id", a.id).eq("semana", semana).maybeSingle();
@@ -266,7 +266,7 @@ export const corrigirFeito = createServerFn({ method: "POST" })
     const avaliacao: AvaliacaoSalva = {
       ...avaliarHermes(
         { tipo: "", km: distanciaPlanejada(diaPlano.km) ?? Number.NaN, tempo: diaPlano.tempo ?? "", paceMin: diaPlano.pace, paceMax: diaPlano.pace, detalhes: diaPlano.detalhes },
-        { km: data.km, tempo: data.tempo, pace, em, dia: diaPlano.dia, ondeAcertei扬扬: data.onde_acertei, ondeErrei: data.onde_errei },
+        { km: data.km, tempo: data.tempo, pace, em, dia: diaPlano.dia, ondeAcertei: data.onde_acertei, ondeErrei: data.onde_errei },
         a.nome,
       ),
       em,
