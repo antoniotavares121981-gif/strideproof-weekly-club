@@ -33,8 +33,9 @@ use the editor.
 - Students, their weekly 7-day plan (draft + sent copy) and finished workouts live in Lovable Cloud; tables have no RLS policies and are reached only via server functions in `src/lib/assessoria.functions.ts` (admin client) so a student only sees data through their own secret link token.
 - Student view lives under `/a/$token` (no login); professor view has no password by user choice. A plan becomes visible to the student only when copied to `plano_enviado` by ENVIAR.
 - Hermes evaluation, WhatsApp links and message text are pure functions in `src/lib/envios.ts`, covered by `src/test/envios.test.ts`.
-- WhatsApp sending is a client-side `wa.me` link (professor number fixed; student number per student).
-- Professor sending uses a normal target=_blank anchor; save the sent plan in the original tab without programmatic windows, because mobile browsers must open the actual WhatsApp URL directly.
+- WhatsApp is only a client-side `wa.me` first-link delivery to the student's number; subsequent plans, responses, corrections and results stay in the app.
+- The first-link action uses a normal target=_blank anchor without programmatic windows; SALVAR E ENVIAR saves and publishes the plan through the server function without opening WhatsApp.
+- Polling responses exclude base64 workout photos; fetch each photo separately by record id so automatic updates stay light on mobile.
 - Planned workout time is optional when reading legacy JSON plans, but required on new saves and sends; preserve existing records without inventing durations.
 - Planned workout descriptions accept free text; extract numeric distance only from a number or an explicit km value. Why: avoid rejecting prescriptions or inventing distance comparisons.
 - Professor editors start blank per student/week and load persisted drafts only on request. Why: new prescriptions stay empty without deleting existing records or resetting edits during polling.
