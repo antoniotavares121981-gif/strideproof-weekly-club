@@ -42,7 +42,7 @@ describe("envio com Hermes automático", () => {
   });
 
   it("não salva sem a foto das parciais", async () => {
-    await expect(enviarFeito({ data: { token: "a".repeat(24), dia_index: 2, km: "7", tempo: "43min", pace: "6:09", foto: null as never } })).rejects.toThrow();
+    expect(() => enviarFeito({ data: { token: "a".repeat(24), dia_index: 2, km: "7", tempo: "43min", pace: "6:09", foto: null as never } })).toThrow();
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 

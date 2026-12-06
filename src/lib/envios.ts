@@ -119,8 +119,8 @@ export function avaliarHermes(meta: Meta, reg: Registro, nome = "Aluno"): Avalia
     : `A distância feita não bateu com os ${km(meta.km)} km pedidos, e essa diferença precisa ser corrigida sem inventar compensação.`;
   const frasePace = !faixa
     ? `Seu pace médio foi ${pace} por km, calculado pelo tempo total dividido pela distância; guarde esse número para comparar com o próximo treino.`
-    : acertos.includes("Pace certo.") ? `O pace de ${pace} ficou dentro do ${faixa}, sinal de que você administrou bem o esforço.`
-    : `O pace de ${pace} saiu do ${faixa}; ritmo errado muda completamente o objetivo do treino.`;
+    : acertos.includes("Pace certo.") ? `O pace de ${pace} ficou ${faixa.startsWith("faixa") ? `dentro da ${faixa}` : `dentro do ${faixa}`}, sinal de que você administrou bem o esforço.`
+    : `O pace de ${pace} saiu ${faixa.startsWith("faixa") ? `da ${faixa}` : `do ${faixa}`}; ritmo errado muda completamente o objetivo do treino.`;
   const fraseTempo = minutos > 0
     ? escolher([
       `Foram ${minutos} minutos de trabalho; observe se você conseguiu manter a mesma qualidade do começo ao fim.`,
@@ -148,8 +148,8 @@ export function avaliarHermes(meta: Meta, reg: Registro, nome = "Aluno"): Avalia
       ? `Você destacou: “${reg.ondeAcertei.trim()}”; reconheça esse acerto, mas continue prestando atenção aos números.`
       : "Preencha também onde você acertou e onde errou, porque seu relato ajuda o professor a enxergar o que os números não mostram.";
   const fechamento = ok
-    ? `${nome}, parabéns pelo trabalho de hoje; o elogio é merecido, mas a constância da próxima semana é o que confirma sua evolução.`
-    : `${nome}, você treinou e registrou, mas isso não apaga os desvios; assuma o ajuste agora e execute o próximo com mais responsabilidade.`;
+    ? `Parabéns pelo trabalho de hoje, ${nome}; o elogio é merecido, mas a constância da próxima semana é o que confirma sua evolução.${reg.dia ? ` Use ${reg.dia} como referência do que deu certo.` : ""}`
+    : `${nome}, você treinou e registrou, mas isso não apaga os desvios; assuma o ajuste agora e execute o próximo com mais responsabilidade.${reg.dia ? ` Não repita em outro ${reg.dia} o que desviou hoje.` : ""}`;
   const texto = [
     `${ok ? "✅" : "⚠️"} ${resultado}`,
     fraseDist,
