@@ -163,9 +163,9 @@ function TreinoDia() {
               <Textarea id={c} maxLength={1000} value={notas[c]} onChange={(e) => setNotas({ ...notas, [c]: e.target.value })} />
             </div>
           ))}
-          <input ref={arquivo} type="file" accept="image/*" capture="environment" className="hidden" onChange={escolherFoto} aria-label="Foto das parciais" />
+          <input ref={arquivo} type="file" accept="image/*" className="hidden" onChange={escolherFoto} aria-label="Foto das parciais" />
           <Button type="button" variant="outline" size="xl" className="h-auto min-h-20 w-full whitespace-normal text-xl" onClick={() => arquivo.current?.click()}>
-            <Camera className="h-7 w-7 shrink-0" /> {foto ? "TROCAR FOTO DAS PARCIAIS" : "TIRAR FOTO DAS PARCIAIS"}
+            <Camera className="h-7 w-7 shrink-0" /> {foto ? "TROCAR FOTO DA GALERIA" : "FOTO DA GALERIA"}
           </Button>
           {carregandoFoto ? <p role="status">Carregando foto atual...</p> : null}
           {foto ? (
@@ -177,8 +177,8 @@ function TreinoDia() {
             </div>
           ) : null}
           {enviando ? <p role="status" className="flex items-center gap-2 font-bold"><LoaderCircle className="h-6 w-6 animate-spin" /> Procurando pra quem enviar...</p> : null}
-          <Button type="submit" variant="hero" size="xl" className="h-auto min-h-20 w-full whitespace-normal py-4 text-center text-xl" disabled={enviando || carregandoFoto}>
-            <Send className="h-6 w-6 shrink-0" /> {enviando ? "ENVIANDO..." : editando ? "CORRIGIR E ENVIAR PRO PROFESSOR" : "SALVAR E ENVIAR PRO PROFESSOR"}
+          <Button type="submit" variant="hero" size="xl" disabled={enviando || carregandoFoto || !f.km.trim() || !f.tempo.trim() || !f.pace || !foto} className="h-auto min-h-20 w-full whitespace-normal py-4 text-center text-xl disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100">
+            <Send className="h-6 w-6 shrink-0" /> {enviando ? "ENVIANDO..." : editando ? "CORRIGIR ESSE DIA" : "ENVIAR ESSE DIA"}
           </Button>
           {editando ? <Button type="button" variant="outline" className="w-full" onClick={() => setEditando(false)}>CANCELAR CORREÇÃO</Button> : null}
         </form> : null}

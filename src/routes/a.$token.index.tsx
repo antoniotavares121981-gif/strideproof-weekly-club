@@ -66,7 +66,7 @@ function MeuTreino() {
         <div className="min-w-0">
           <p className="font-display text-lg text-primary">MEU TREINO</p>
           <h1 className="break-words text-5xl leading-none text-foreground">OLÁ, {data.nome.toUpperCase()}</h1>
-          {data.objetivo ? <p className="text-muted-foreground">Objetivo: {data.objetivo}</p> : null}
+          
         </div>
       </div>
       <SalvarTelaInicial />
