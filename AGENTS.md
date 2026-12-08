@@ -46,3 +46,7 @@ use the editor.
 - Hermes reminders use pure date-based functions with Bahia calendar dates and distinguish missing records from confirmed absences. Why: avoid inventing attendance or workout execution details.
 - Workout submission saves the automatic Hermes evaluation with the finished workout in one insert and returns it to the student; professor details poll for new records without resetting unchanged drafts. Why: both views receive the same evaluation without manual actions or partial saves.
 - Student pace and weekly time totals use pure helpers in `src/lib/tempo.ts`; live day previews replace that day's saved time. Why: calculations update while typing without duplicate totals or changes to persisted history.
+
+- Professor live pace uses `atualizarDiaPlano` in `src/lib/tempo.ts`, extracting only explicit distances and preserving free-text prescriptions; this keeps professor/student arithmetic consistent.
+- Render the persisted sent weekly snapshot separately from blank professor editors, keyed by the selected week; this preserves sent history without resetting in-progress edits.
+- Hermes descriptions use deterministic per-part variation from workout identity and factual comparisons, never infer physical condition or label the student wrong; saved evaluations remain stable on reread.

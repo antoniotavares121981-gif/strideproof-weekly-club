@@ -30,13 +30,13 @@ describe("regras", () => {
   it("Hermes: dentro da faixa = sem erros", () => {
     const a = avaliarHermes(seg, { km: "9,7", tempo: "1h00", pace: "6:11", em: "" });
     expect(a.erros).toHaveLength(0);
-    expect(a.texto.startsWith("✅ Fez 9,7 km em 60 min, pace 6:11.")).toBe(true); expect(a.texto.split(". ").length).toBeGreaterThanOrEqual(4); expect(a.texto).toContain("Parabéns");
+    expect(a.texto).toContain("9,7 km"); expect(a.texto).toContain("60 min"); expect(a.texto).toContain("6:11 /km");
   });
   it("Hermes: pace = tempo / distância e sem faixa inventada", () => {
     const m = { ...seg, km: 10, paceMin: "5:50", paceMax: "5:50" };
     const a = avaliarHermes(m, { km: "10", tempo: "60min", pace: "", em: "" });
-    expect(a.texto).toContain("⚠️ Fez 10 km em 60 min, pace 6:00."); expect(a.texto).toContain("Pace ficou acima do pedido de 5:50. Acelera um pouco no próximo.");
-    expect(avaliarHermes(m, { km: "10", tempo: "40min", pace: "", em: "" }).texto).toContain("pace 4:00");
+    expect(a.texto).toContain("6:00 /km"); expect(a.erros).toEqual(["Pace acima do pedido de 5:50."]);
+    expect(avaliarHermes(m, { km: "10", tempo: "40min", pace: "", em: "" }).texto).toContain("4:00 /km");
     expect(a.texto.split("\n")).toHaveLength(1);
   });
   it("Hermes fala bastante, cobra o próximo passo e varia conforme o registro", () => {
@@ -51,5 +51,19 @@ describe("regras", () => {
   it("Hermes: pace rápido demais = erro", () => {
     const a = avaliarHermes(seg, { km: "9,7", tempo: "50:00", pace: "5:09", em: "" });
     expect(a.erros.join()).toContain("mais rápido");
+  });
+  it("descreve diferenças sem julgar o aluno nem inventar seu estado físico", () => {
+    const a = avaliarHermes({ ...seg, km: 10, paceMin: "6:00", paceMax: "6:00" }, { km: "8", tempo: "40min", pace: "9:00", em: "2026-12-08T12:00:00Z" });
+    expect(a.erros).toHaveLength(2);
+    expect(a.texto).toContain("5:00 /km");
+    expect(a.texto).toContain("2 km a menos");
+    expect(a.texto).not.toMatch(/errad[oa]|você está cansado|você terminou confortável/i);
+  });
+  it("mantém a avaliação salva estável e varia registros de mesmo desempenho", () => {
+    const registro = { km: "10", tempo: "60min", pace: "6:00", em: "2026-12-08T12:00:00Z" };
+    const meta = { ...seg, km: 10, paceMin: "6:00", paceMax: "6:00" };
+    expect(avaliarHermes(meta, registro)).toEqual(avaliarHermes(meta, registro));
+    const mensagens = Array.from({ length: 30 }, (_, i) => avaliarHermes(meta, { ...registro, em: new Date(Date.parse(registro.em) + i * 60000).toISOString() }).texto);
+    expect(new Set(mensagens).size).toBe(30);
   });
 });

@@ -98,7 +98,7 @@ export const verAluno = createServerFn({ method: "GET" })
     if (e2) throw new Error(e2.message);
     return {
       aluno: { id: a.id, nome: a.nome, whatsapp: a.whatsapp, objetivo: a.objetivo, token: a.token, enviado_em: a.enviado_em },
-      semana, atual: semanaAtual(), tema: s?.tema ?? "", historico: historico ?? [],
+      semana, atual: semanaAtual(), tema: s?.tema ?? "", historico: historico ?? [], enviado_em: s?.enviado_em ?? null,
       rascunho: completarSemana(s?.rascunho as unknown as DiaPlano[]),
       enviado: s?.plano_enviado ? completarSemana(s.plano_enviado as unknown as DiaPlano[]) : null,
       feitos: (f ?? []) as unknown as FeitoSemFoto[],

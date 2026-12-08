@@ -72,93 +72,92 @@ export function formatarPace(seg: number): string {
 
 export type Avaliacao = { acertos: string[]; erros: string[]; melhorar: string; texto: string };
 
-/** Avaliação detalhada e firme, com orientações que variam conforme cada registro. */
+/** Retorno automático baseado nos dados, sem julgar o aluno ou inventar seu estado físico. */
 export function avaliarHermes(meta: Meta, reg: Registro, nome = "Aluno"): Avaliacao {
-  const kmFeito = Number(reg.km.replace(",", "."));
-  const tempoSeg = paraSegundos(reg.tempo) ?? 0;
-  const minutos = Math.round(tempoSeg / 60);
-  const paceSeg = kmFeito > 0 && tempoSeg > 0 ? tempoSeg / kmFeito : (paraSegundos(reg.pace) ?? 0);
-  const pace = formatarPace(paceSeg);
+  const distancia = Number(reg.km.replace(",", "."));
+  const segundos = paraSegundos(reg.tempo) ?? 0;
+  const minutos = Number((segundos / 60).toFixed(2));
+  const ritmo = distancia > 0 && segundos > 0 ? segundos / distancia : (paraSegundos(reg.pace) ?? 0);
+  const pace = formatarPace(ritmo);
   const acertos: string[] = [];
-  const erros: string[] = [];
-  const faixa = meta.paceMin && meta.paceMax && meta.paceMin !== meta.paceMax ? `faixa de ${meta.paceMin} a ${meta.paceMax}` : meta.paceMin || meta.paceMax ? `pedido de ${meta.paceMin || meta.paceMax}` : "";
-
-  if (meta.km === 0) erros.push("Era dia de descanso.");
-  else {
-    if (Number.isFinite(meta.km) && meta.km > 0) {
-      const dif = (kmFeito - meta.km) / meta.km;
-      if (Math.abs(dif) <= 0.1) acertos.push("Distância certa.");
-      else erros.push(`Distância ${dif < 0 ? "abaixo" : "acima"} dos ${km(meta.km)} km pedidos.`);
-    }
-    if (faixa) {
-      const min = paraSegundos(meta.paceMin || meta.paceMax) ?? 0;
-      const max = paraSegundos(meta.paceMax || meta.paceMin) ?? 0;
-      if (paceSeg >= min - 5 && paceSeg <= max + 5) acertos.push("Pace certo.");
-      else if (paceSeg < min) erros.push(`Pace ficou mais rápido que o ${faixa}.`);
-      else erros.push(`Pace ficou acima do ${faixa}.`);
-    }
+  const erros: string[] = []; // Campo legado: guarda diferenças objetivas, não um julgamento.
+  const faixa = meta.paceMin && meta.paceMax && meta.paceMin !== meta.paceMax
+    ? `faixa de ${meta.paceMin} a ${meta.paceMax}`
+    : meta.paceMin || meta.paceMax ? `pedido de ${meta.paceMin || meta.paceMax}` : "";
+  const temDistancia = Number.isFinite(meta.km) && meta.km > 0;
+  const distanciaProxima = temDistancia && Math.abs((distancia - meta.km) / meta.km) <= 0.1;
+  if (meta.km === 0) erros.push("O planejamento indicava descanso.");
+  else if (temDistancia) {
+    if (distanciaProxima) acertos.push("Distância próxima da meta.");
+    else erros.push(`Distância ${distancia < meta.km ? "abaixo" : "acima"} dos ${km(meta.km)} km planejados.`);
   }
-
-  const ok = erros.length === 0;
-  const melhorar = ok
-    ? "Mantém assim no próximo."
-    : meta.km === 0 ? "Respeita o descanso no próximo."
-    : erros.some((e) => e.includes("rápido")) ? "Segura mais no próximo."
-    : erros.some((e) => e.includes("acima do")) ? "Acelera um pouco no próximo."
-    : "Segue o que foi pedido no próximo.";
-
-  // A escolha é estável para o mesmo registro e muda com dia, números, horário e comentários.
-  const semente = `${reg.em}|${reg.dia ?? ""}|${reg.km}|${reg.tempo}|${reg.pace}|${reg.ondeAcertei ?? ""}|${reg.ondeErrei ?? ""}`
-    .split("").reduce((total, letra) => (total * 31 + letra.charCodeAt(0)) >>> 0, 7);
-  const escolher = (opcoes: string[], salto = 0) => opcoes[(semente + salto) % opcoes.length] ?? opcoes[0]!;
-  const resultado = `Fez ${km(kmFeito)} km em ${minutos} min, pace ${pace}.`;
-  const fraseDist = !Number.isFinite(meta.km)
-    ? "O professor escreveu a distância em texto livre, então não vou inventar uma comparação numérica."
-    : meta.km === 0 ? "Hoje era dia de descanso, e o corpo também evolui parado."
-    : acertos.includes("Distância certa.") ? `Você cumpriu a distância pedida de ${km(meta.km)} km; isso mostra controle e atenção ao planejamento.`
-    : `A distância feita não bateu com os ${km(meta.km)} km pedidos, e essa diferença precisa ser corrigida sem inventar compensação.`;
+  const minimo = paraSegundos(meta.paceMin || meta.paceMax) ?? 0;
+  const maximo = paraSegundos(meta.paceMax || meta.paceMin) ?? 0;
+  const ritmoProximo = Boolean(faixa) && ritmo >= minimo - 5 && ritmo <= maximo + 5;
+  if (meta.km !== 0 && faixa) {
+    if (ritmoProximo) acertos.push("Pace próximo da meta.");
+    else erros.push(`Pace ${ritmo < minimo ? "mais rápido que" : "acima do"} ${faixa}.`);
+  }
+  // Cada parte usa uma escolha independente: não recicla a mesma conversa inteira.
+  const chave = `${reg.em}|${reg.dia ?? ""}|${reg.km}|${reg.tempo}|${reg.ondeAcertei ?? ""}|${reg.ondeErrei ?? ""}`;
+  const escolher = (parte: string, opcoes: string[]) => {
+    const hash = `${parte}|${chave}`.split("").reduce((n, letra) => (Math.imul(n ^ letra.charCodeAt(0), 16777619)) >>> 0, 2166136261);
+    return opcoes[hash % opcoes.length] ?? opcoes[0]!;
+  };
+  const resultado = escolher("resultado", [
+    `${nome}, você registrou ${km(distancia)} km em ${minutos} min, com pace médio de ${pace} /km.`,
+    `No treino de ${reg.dia ?? "hoje"}, ${nome}, foram ${km(distancia)} km, ${minutos} min e pace ${pace} /km.`,
+    `${nome}, seu registro mostra ${minutos} min para ${km(distancia)} km: pace calculado de ${pace} /km.`,
+    `Vamos olhar seu treino, ${nome}: ${km(distancia)} km percorridos em ${minutos} min, média de ${pace} /km.`,
+    `${nome}, o resultado registrado foi ${km(distancia)} km, tempo ${minutos} min, ritmo médio ${pace} /km.`,
+    `Você completou um registro de ${km(distancia)} km em ${minutos} min, ${nome}; isso corresponde a ${pace} /km.`,
+  ]);
+  const fraseDist = !temDistancia
+    ? meta.km === 0 ? "O professor indicou descanso; confirme com ele como organizar a recuperação."
+      : "A prescrição está em texto livre: vou respeitar essa orientação sem inventar uma meta de distância."
+    : distanciaProxima ? escolher("distancia", [
+      `A distância ficou próxima dos ${km(meta.km)} km planejados; você manteve o volume proposto.`,
+      `Comparando com a meta de ${km(meta.km)} km, seu volume ficou dentro da margem de comparação atual.`,
+      `Você realizou um volume próximo dos ${km(meta.km)} km combinados; esse é um ponto positivo do registro.`,
+    ]) : `Você registrou ${km(distancia)} km para uma meta de ${km(meta.km)} km, diferença de ${km(Math.abs(distancia - meta.km))} km ${distancia < meta.km ? "a menos" : "a mais"}; converse com o professor sobre esse volume, sem tentar compensar sozinho.`;
   const frasePace = !faixa
-    ? `Seu pace médio foi ${pace} por km, calculado pelo tempo total dividido pela distância; guarde esse número para comparar com o próximo treino.`
-    : acertos.includes("Pace certo.") ? `O pace de ${pace} ficou ${faixa.startsWith("faixa") ? `dentro da ${faixa}` : `dentro do ${faixa}`}, sinal de que você administrou bem o esforço.`
-    : `O pace de ${pace} saiu ${faixa.startsWith("faixa") ? `da ${faixa}` : `do ${faixa}`}; ritmo errado muda completamente o objetivo do treino.`;
-  const fraseTempo = minutos > 0
-    ? escolher([
-      `Foram ${minutos} minutos de trabalho; observe se você conseguiu manter a mesma qualidade do começo ao fim.`,
-      `O tempo total foi ${minutos} minutos; ele precisa ser lido junto com a distância e o pace, nunca como um número isolado.`,
-      `Você ficou ${minutos} minutos em movimento; no próximo, procure distribuir melhor esse tempo sem arrancar no início.`,
-      `O relógio marcou ${minutos} minutos; constância no esforço vale mais do que um começo forte e um final quebrado.`,
-    ])
-    : "Anote sempre o tempo total para que o ritmo possa ser conferido.";
-  const orientacao = ok
-    ? escolher([
-      "No próximo treino, comece com calma, mantenha passadas confortáveis e só pense em evoluir depois de repetir bem essa execução.",
-      "Para o próximo, preserve o mesmo controle, hidrate-se e anote qualquer desconforto; bom treino não precisa virar teste de limite.",
-      "A próxima meta é repetir essa regularidade: aqueça, respeite o ritmo combinado e não acrescente quilômetros por conta própria.",
-      "Continue assim, mas não confunda um bom resultado com permissão para exagerar; recupere bem e chegue inteiro ao próximo dia.",
-    ])
-    : escolher([
-      "No próximo treino, reduza a vontade de provar algo e execute exatamente o que foi combinado, sem compensar o erro de hoje.",
-      "Antes do próximo, revise a meta e organize o horário; você precisa corrigir a execução, não simplesmente correr mais forte.",
-      "No próximo, controle os primeiros minutos e confira o relógio com mais atenção; seguir o plano é parte do treino.",
-      "Não repita o mesmo desvio: respeite a distância e o ritmo pedidos e avise o professor se existir algum impedimento real.",
-    ]);
-  const relato = reg.ondeErrei?.trim()
-    ? `Você apontou como dificuldade: “${reg.ondeErrei.trim()}”; use esse relato para corrigir o comportamento no próximo treino.`
-    : reg.ondeAcertei?.trim()
-      ? `Você destacou: “${reg.ondeAcertei.trim()}”; reconheça esse acerto, mas continue prestando atenção aos números.`
-      : "Preencha também onde você acertou e onde errou, porque seu relato ajuda o professor a enxergar o que os números não mostram.";
-  const fechamento = ok
-    ? `Parabéns pelo trabalho de hoje, ${nome}; o elogio é merecido, mas a constância da próxima semana é o que confirma sua evolução.${reg.dia ? ` Use ${reg.dia} como referência do que deu certo.` : ""}`
-    : `${nome}, você treinou e registrou, mas isso não apaga os desvios; assuma o ajuste agora e execute o próximo com mais responsabilidade.${reg.dia ? ` Não repita em outro ${reg.dia} o que desviou hoje.` : ""}`;
-  const texto = [
-    `${ok ? "✅" : "⚠️"} ${resultado}`,
-    fraseDist,
-    frasePace,
-    fraseTempo,
-    ok ? "Você cumpriu o que foi pedido e merece o reconhecimento por isso." : `${erros.join(" ")} ${melhorar}`,
-    orientacao,
-    relato,
-    fechamento,
-  ].join(" ");
-  return { acertos, erros, melhorar, texto };
+    ? `O pace de ${pace} /km vem do tempo total dividido pela distância; sem uma meta numérica de ritmo, não vou classificar sua velocidade.`
+    : ritmoProximo ? escolher("ritmo", [
+      `Sua média de ${pace} /km ficou próxima do ${faixa}; os números indicam proximidade com o ritmo proposto.`,
+      `O ritmo calculado foi ${pace} /km e ficou dentro da margem atual para o ${faixa}.`,
+      `Na comparação do pace, ${pace} /km está próximo do ${faixa}, um ponto positivo desta execução.`,
+    ]) : `Sua média foi ${pace} /km, ${ritmo < minimo ? "mais rápida" : "mais lenta"} que o ${faixa}; isso descreve uma diferença de ritmo, sem julgar seu esforço. Confirme o esforço indicado antes de mudar a velocidade.`;
+  const tempoMeta = paraSegundos(meta.tempo ?? "");
+  const fraseTempo = tempoMeta !== null && tempoMeta > 0
+    ? `O tempo planejado era ${meta.tempo}; você registrou ${minutos} min. Distância e tempo juntos explicam o pace, mas a média não mostra como cada parcial variou.`
+    : `Os ${minutos} min registrados ajudam a acompanhar seu volume; sem tempo planejado, não vou inventar uma comparação.`;
+  const melhorar = escolher("dica", [
+    "No próximo treino, comece de forma controlada e compare as parciais para observar mudanças de ritmo, sem perseguir a média a qualquer custo.",
+    "Para o próximo, confira a orientação antes de sair e observe se o ritmo muda entre o começo e o fim; leve essa diferença ao professor.",
+    "Na próxima corrida, use as parciais para acompanhar a regularidade; aqueça conforme a orientação e evite arrancadas para fechar o pace.",
+    "No próximo dia, respeite o volume indicado e anote qualquer dificuldade; não acrescente quilômetros para compensar este registro.",
+    "Sua próxima referência deve ser o plano do professor: organize o horário, observe as parciais e preserve a recuperação entre os treinos.",
+    "Para o próximo treino, prepare o material e confira distância e duração; não transforme a orientação em uma disputa de velocidade.",
+    "Na próxima saída, observe o esforço junto com o relógio; pare se houver mal-estar e não force o corpo para alcançar números.",
+    "No próximo treino, registre o que mudou ao longo do percurso para ajudar o professor a ajustar a orientação com dados concretos.",
+  ]);
+  const relatos = [
+    reg.ondeAcertei?.trim() ? `Você destacou: “${reg.ondeAcertei.trim()}”. Esse relato complementa os números e merece atenção no próximo treino.` : "",
+    reg.ondeErrei?.trim() ? `Você relatou a dificuldade: “${reg.ondeErrei.trim()}”. Leve esse ponto ao professor para adaptar a orientação com segurança.` : "",
+  ].filter(Boolean);
+  const estado = escolher("estado", [
+    "Esses dados mostram como foi seu desempenho registrado, mas não permitem avaliar seu estado físico ou sua recuperação.",
+    "Pelos números posso descrever distância, tempo e ritmo; sua recuperação e seu estado físico precisam do seu relato e da orientação do professor.",
+    "A média não revela cansaço, dor ou a regularidade de cada quilômetro; não vou presumir esses detalhes sobre você.",
+  ]);
+  const fechamento = erros.length === 0 ? escolher("elogio", [
+    `Parabéns pelo registro, ${nome}; os valores comparáveis ficaram próximos do planejamento. Continue acompanhando sua evolução com o professor.`,
+    `Bom trabalho ao registrar os dados, ${nome}; há proximidade com as metas comparáveis. O próximo passo é manter essa referência com segurança.`,
+    `${nome}, há pontos positivos nos números deste treino. Guarde essa referência e siga a próxima orientação sem aumentar a carga por conta própria.`,
+  ]) : escolher("fechamento", [
+    `${nome}, seu registro permite conversar sobre ajustes concretos. Use essas diferenças para orientar o próximo treino, não como julgamento do seu esforço.`,
+    `Você trouxe dados úteis, ${nome}; agora alinhe com o professor os pontos que ficaram diferentes da meta e siga o próximo planejamento.`,
+    `${nome}, os números ajudam a entender o que aconteceu. A próxima orientação deve considerar essas diferenças e o que você relatou.`,
+  ]);
+  return { acertos, erros, melhorar, texto: [resultado, fraseDist, frasePace, fraseTempo, ...relatos, estado, melhorar, fechamento].join(" ") };
 }

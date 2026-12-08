@@ -17,7 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { enviarPlano, salvarRascunho, verAluno } from "@/lib/assessoria.functions";
 import { linkAluno } from "@/lib/envios";
 import { completarSemana, distanciaPlanejada, erroPlano, linkDoAluno, mensagemPrimeiroLink, resumoDia, type DiaPlano } from "@/lib/treino";
-import { totalDistanciaSemana, totalTempoSemana } from "@/lib/tempo";
+import { atualizarDiaPlano, totalDistanciaSemana, totalTempoSemana } from "@/lib/tempo";
 
 export const Route = createFileRoute("/alunos/$id/")({
   head: () => ({
@@ -62,7 +62,7 @@ function TelaAluno() {
 
   const mudar = (i: number, campo: keyof DiaPlano, v: string) => {
     setErro(null);
-    setPlano((p) => p.map((d, j) => (j === i ? { ...d, [campo]: v } : d)));
+    setPlano((p) => p.map((d, j) => (j === i ? atualizarDiaPlano(d, campo, v) : d)));
   };
 
   function alternarDescanso(i: number) {
@@ -76,6 +76,7 @@ function TelaAluno() {
     if (aviso) return;
     try {
       await salvar({ data: { id, semana: data?.semana, tema, plano: plano.map((d) => ({ ...d, tempo: d.tempo ?? "" })) } });
+      await qc.invalidateQueries({ queryKey: ["aluno", id] });
       toast.success("Treino salvo. O aluno ainda não recebeu.");
     } catch { toast.error("Não deu pra salvar. Tente de novo."); }
   }
@@ -106,6 +107,15 @@ function TelaAluno() {
       <div className="space-y-5 px-5">
         <Button variant="hero" size="xl" className="h-auto min-h-20 w-full whitespace-normal text-2xl" onClick={() => document.getElementById("plano-semana")?.scrollIntoView({ behavior: "smooth" })}><CalendarDays /> 📅 VER TREINO DA SEMANA</Button>
         <ControleSemana semana={data.semana} atual={data.atual} mudar={escolherSemana} historico={data.historico} />
+        {data.enviado ? <section aria-label="Treino enviado ao aluno" className="space-y-3 rounded-2xl border border-success p-4">
+          <h2 className="font-display text-3xl">TREINO ENVIADO AO ALUNO</h2>
+          <p className="font-bold text-success"><CheckCircle2 className="mr-1 inline h-5 w-5" /> SALVO E ENVIADO</p>
+          {data.enviado_em ? <p className="text-sm">{new Date(data.enviado_em).toLocaleString("pt-BR")}</p> : null}
+          {data.enviado.filter((d) => resumoDia(d)).map((d) => <div key={d.dia} className="rounded-xl bg-paper p-3 text-paper-foreground">
+            <h3 className="font-display text-2xl">{d.dia}</h3><p className="break-words font-semibold">{resumoDia(d)}</p>
+            {d.detalhes ? <p className="whitespace-pre-line break-words">{d.detalhes}</p> : null}
+          </div>)}
+        </section> : null}
         <ExcluirTreino id={id} semana={data.semana} limpar />
          <div className="space-y-2"><Label htmlFor="tema" className="font-display text-3xl">🎯 TEMA DA SEMANA</Label><Input id="tema" value={tema} maxLength={120} onChange={(e) => setTema(e.target.value)} className="h-16 text-xl" /></div>
         <section id="plano-semana" className="space-y-3">
@@ -142,7 +152,7 @@ function TelaAluno() {
           {erro ? <p role="alert" className="text-destructive">{erro}</p> : null}
           <Button type="button" variant="hero" size="xl" className="w-full" onClick={guardar}>SALVAR TREINO</Button>
           <p className="text-sm text-muted-foreground">
-            {aluno.enviado_em ? `Último envio: ${new Date(aluno.enviado_em).toLocaleString("pt-BR")}` : "O aluno ainda não recebeu nenhum treino."}
+            {data.enviado_em ? `Último envio desta semana: ${new Date(data.enviado_em).toLocaleString("pt-BR")}` : "Esta semana ainda não foi enviada."}
           </p>
         </section>
 

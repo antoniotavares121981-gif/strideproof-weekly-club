@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { paceAutomatico, totalDistanciaSemana, totalTempoSemana } from "@/lib/tempo";
+import { atualizarDiaPlano, paceAutomatico, totalDistanciaSemana, totalTempoSemana } from "@/lib/tempo";
 
 describe("cálculos automáticos do aluno", () => {
+  it("professor calcula pace ao digitar KM ou tempo, inclusive com KM explícito em texto", () => {
+    const dia = { dia: "SEGUNDA", km: "", tempo: "30min", pace: "", detalhes: "" };
+    const atualizado = atualizarDiaPlano(dia, "km", "Rodagem 5km");
+    expect(atualizado.km).toBe("Rodagem 5km");
+    expect(atualizado.pace).toBe("6:00");
+    expect(atualizarDiaPlano(atualizado, "tempo", "25:00").pace).toBe("5:00");
+    expect(atualizarDiaPlano(atualizado, "km", "tiros leves").pace).toBe("6:00");
+    expect(atualizarDiaPlano(atualizado, "tempo", "30:").pace).toBe("");
+  });
   it("calcula pace dividindo o tempo pela distância e recalcula ao mudar os campos", () => {
     expect(paceAutomatico("5", "30min")).toBe("6:00");
     expect(paceAutomatico("5", "25:00")).toBe("5:00");

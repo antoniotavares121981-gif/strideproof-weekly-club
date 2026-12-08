@@ -1,4 +1,5 @@
 import { formatarPace, paraSegundos } from "./envios";
+import { distanciaPlanejada, type DiaPlano } from "./treino";
 
 /** Campos incompletos ou inválidos não entram nos cálculos durante a digitação. */
 export function tempoValidoSegundos(tempo: string): number | null {
@@ -17,6 +18,14 @@ export function paceAutomatico(km: string, tempo: string): string {
 }
 
 type TempoDia = { dia: string; tempo: string };
+/** Texto livre permanece intacto; só uma distância explícita permite calcular o pace. */
+export function atualizarDiaPlano(dia: DiaPlano, campo: keyof DiaPlano, valor: string): DiaPlano {
+  const atualizado = { ...dia, [campo]: valor };
+  if (campo !== "km" && campo !== "tempo") return atualizado;
+  const distancia = distanciaPlanejada(atualizado.km);
+  return { ...atualizado, pace: distancia !== undefined ? paceAutomatico(String(distancia), atualizado.tempo ?? "") : dia.pace };
+}
+
 type DistanciaDia = { dia: string; km: string };
 
 /** A prévia do dia substitui o mesmo dia salvo, sem somar duas vezes. */

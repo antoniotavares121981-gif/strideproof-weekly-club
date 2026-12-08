@@ -16,8 +16,8 @@ export function AvaliacaoHermes({ avaliacao }: { avaliacao: AvaliacaoSalva }) {
         <img src={hermes} alt="Hermes, treinador" width={816} height={816} loading="lazy" className="h-16 w-16 rounded-xl object-cover object-top" />
         <div>
           <p className="font-display text-2xl leading-none">AVALIAÇÃO DO HERMES</p>
-          <p className={`text-xs font-bold ${avaliacao.erros.length ? "text-destructive" : "text-success"}`}>
-            {avaliacao.erros.length ? "PONTOS A AJUSTAR" : "DENTRO DO PLANO"}
+          <p className={`text-xs font-bold ${avaliacao.erros.length ? "text-secondary-foreground" : "text-success"}`}>
+            {avaliacao.erros.length ? "SEU TREINO EM DETALHES" : "PRÓXIMO DO PLANEJAMENTO"}
           </p>
         </div>
       </div>

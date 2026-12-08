@@ -14,3 +14,9 @@
 
 ## Aguardando recurso externo
 - [ ] Avisos com o aplicativo fechado exigem conexão de notificações por internet e permissão do usuário; a conexão foi recusada anteriormente.
+
+## Ajustes atuais
+- [x] Pace automático no professor e conferência permanente do plano enviado.
+- [x] Hermes descritivo e variado, sem julgamento de errado.
+- [ ] Exclusão sem código aguarda escolha de entrada segura do professor.
+- [ ] Tolerância numérica aguarda confirmação; 4% foi citado como exemplo.
