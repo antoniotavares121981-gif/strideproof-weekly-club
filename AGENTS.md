@@ -50,3 +50,4 @@ use the editor.
 - Professor live pace uses `atualizarDiaPlano` in `src/lib/tempo.ts`, extracting only explicit distances and preserving free-text prescriptions; this keeps professor/student arithmetic consistent.
 - Render the persisted sent weekly snapshot separately from blank professor editors, keyed by the selected week; this preserves sent history without resetting in-progress edits.
 - Hermes descriptions use deterministic per-part variation from workout identity and factual comparisons, never infer physical condition or label the student wrong; saved evaluations remain stable on reread.
+- Professor delete actions (student, workout, clear week) require no code or login, by explicit user choice; the UI only asks a Sim/Não confirmation.

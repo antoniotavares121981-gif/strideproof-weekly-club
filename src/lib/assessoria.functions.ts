@@ -71,10 +71,8 @@ export const criarAluno = createServerFn({ method: "POST" })
   });
 
 export const apagarAluno = createServerFn({ method: "POST" })
-  .validator((i: unknown) => z.object({ id: z.string().uuid(), codigo: z.string().min(8).max(200) }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data }) => {
-    const esperado = process.env["PROFESSOR_ACTION_CODE"];
-    if (!esperado || data.codigo !== esperado) throw new Error("Código do professor inválido ou não configurado.");
     const { error } = await (await db()).from("alunos").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -308,7 +306,7 @@ export const revisarHermes = createServerFn({ method: "POST" })
   });
 
 export const excluirTreino = createServerFn({ method: "POST" })
-  .validator((i: unknown) => z.object({ id: z.string().uuid(), token: tokenSchema.optional(), codigo: z.string().min(8).max(200).optional() }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid(), token: tokenSchema.optional() }).parse(i))
   .handler(async ({ data }) => {
     const sb = await db();
     let alunoId: string | undefined;
@@ -317,9 +315,6 @@ export const excluirTreino = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
       if (!a) throw new Error("Link inválido.");
       alunoId = a.id;
-    } else {
-      const esperado = process.env["PROFESSOR_ACTION_CODE"];
-      if (!esperado || data.codigo !== esperado) throw new Error("Código do professor inválido ou não configurado.");
     }
     let q = sb.from("treinos_feitos").delete().eq("id", data.id);
     if (alunoId) q = q.eq("aluno_id", alunoId);
@@ -329,10 +324,8 @@ export const excluirTreino = createServerFn({ method: "POST" })
   });
 
 export const limparSemana = createServerFn({ method: "POST" })
-  .validator((i: unknown) => z.object({ id: z.string().uuid(), semana: semanaSchema, codigo: z.string().min(8).max(200) }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid(), semana: semanaSchema }).parse(i))
   .handler(async ({ data }) => {
-    const esperado = process.env["PROFESSOR_ACTION_CODE"];
-    if (!esperado || data.codigo !== esperado) throw new Error("Código do professor inválido ou não configurado.");
     const { error } = await (await db()).from("treinos_feitos").delete().eq("aluno_id", data.id).eq("semana", data.semana);
     if (error) throw new Error(error.message);
     return { ok: true };

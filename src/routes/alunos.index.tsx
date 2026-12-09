@@ -53,14 +53,20 @@ export function Alunos({ mostrarBotao = true }: { mostrarBotao?: boolean } = {})
     cadastro.mutate();
   }
 
-  async function remover(id: string, n: string) {
-    if (!confirm(`Apagar ${n}?`)) return;
-    const codigo = prompt("Código do professor");
-    if (!codigo) return;
-    try { await apagar({ data: { id, codigo } }); }
-    catch { toast.error("Código inválido ou não configurado. Aluno não apagado."); return; }
-    qc.invalidateQueries({ queryKey: ["alunos"] });
-  }
+  const [excluindo, setExcluindo] = useState<{ id: string; nome: string } | null>(null);
+  const exclusao = useMutation({
+    mutationFn: (id: string) => apagar({ data: { id } }),
+    onMutate: async (id) => {
+      setExcluindo(null);
+      await qc.cancelQueries({ queryKey: ["alunos"] });
+      const antes = qc.getQueryData<typeof alunos>(["alunos"]);
+      qc.setQueryData<typeof alunos>(["alunos"], (l) => l?.filter((a) => a.id !== id));
+      return { antes };
+    },
+    onError: (_e, _id, ctx) => { if (ctx?.antes) qc.setQueryData(["alunos"], ctx.antes); toast.error("Não deu para excluir. Tente de novo."); },
+    onSuccess: () => toast.success("Aluno excluído."),
+    onSettled: () => qc.invalidateQueries({ queryKey: ["alunos"] }),
+  });
 
   return (
     <main className="mx-auto max-w-md">
@@ -80,7 +86,7 @@ export function Alunos({ mostrarBotao = true }: { mostrarBotao?: boolean } = {})
                 </span>
                 <ChevronRight />
               </Link>
-               <Button type="button" variant="ghost" size="icon" aria-label={`Apagar ${a.nome}`} onClick={() => remover(a.id, a.nome)} className="mr-2 shrink-0 text-destructive">
+               <Button type="button" variant="ghost" size="icon" aria-label={`Apagar ${a.nome}`} onClick={() => setExcluindo({ id: a.id, nome: a.nome })} className="mr-2 shrink-0 text-destructive">
                 <Trash2 className="h-5 w-5" />
                </Button>
             </li>
@@ -105,6 +111,11 @@ export function Alunos({ mostrarBotao = true }: { mostrarBotao?: boolean } = {})
         </form> : null}
         </div>
       </div>
+      {excluindo ? <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-5" role="dialog" aria-modal="true" aria-label="Excluir aluno"><div className="w-full max-w-sm space-y-4 rounded-lg border border-border bg-card p-5 text-card-foreground">
+        <h2 className="font-display text-3xl">Tem certeza que quer excluir este aluno?</h2>
+        <p className="font-bold">{excluindo.nome}</p>
+        <div className="grid grid-cols-2 gap-2"><Button variant="destructive" size="lg" onClick={() => exclusao.mutate(excluindo.id)}>SIM</Button><Button variant="outline" size="lg" onClick={() => setExcluindo(null)}>NÃO</Button></div>
+      </div></div> : null}
     </main>
   );
 }
