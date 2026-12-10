@@ -24,4 +24,4 @@
 ## Pedido atual
 - [x] Tela inicial: foto grande do professor, "Painel do professor / Planilha de treino" em letra simples e planilha (aluno, data, treino, status).
 - [x] Aviso no aluno "Novo treino" que abre o treino; aviso verde no professor que abre o treino do aluno.
-- [ ] E-mail ao aluno quando o treino é enviado: aguarda resposta sobre site próprio e e-mail no cadastro.
+- [x] Sem e-mail ao aluno por escolha do dono, que não tem site próprio; manter somente os avisos dentro do aplicativo.
