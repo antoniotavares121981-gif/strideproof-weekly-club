@@ -47,7 +47,7 @@ function MeuTreino() {
     refetchInterval: 3000,
     retry: 1,
   });
-  useAvisoMudanca(data?.semana, data?.enviado_em, "Novo treino do professor chegou no aplicativo.");
+  useAvisoMudanca(data?.semana, data?.enviado_em, "Novo treino", { descricao: "O professor mandou um treino novo pra você.", abrir: () => document.getElementById("dias-semana")?.scrollIntoView({ behavior: "smooth" }), guardarEm: `treino-visto-${token}` });
   const avaliacoes = data?.feitos.filter((f) => f.avaliacao).map((f) => `${f.id}:${f.avaliacao?.em}`).join("|") || null;
   useAvisoMudanca(data?.semana, avaliacoes, "O professor liberou uma nova avaliação do Hermes.");
 

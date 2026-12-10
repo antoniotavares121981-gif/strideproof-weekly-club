@@ -139,7 +139,7 @@ export const fotoTreinoProfessor = createServerFn({ method: "GET" })
 /** Lista leve para avisar o professor mesmo quando ele não toca na tela. */
 export const novidadesProfessor = createServerFn({ method: "GET" }).handler(async () => {
   const sb = await db();
-  const { data: feitos, error } = await sb.from("treinos_feitos").select("id, aluno_id, dia, created_at, atualizado_em").order("created_at", { ascending: false }).limit(30);
+  const { data: feitos, error } = await sb.from("treinos_feitos").select("id, aluno_id, dia, km, tempo, pace, created_at, atualizado_em, revisado_em, liberar_em, envio_cancelado").order("created_at", { ascending: false }).limit(30);
   if (error) throw new Error(error.message);
   const { data: alunos, error: ea } = await sb.from("alunos").select("id, nome");
   if (ea) throw new Error(ea.message);

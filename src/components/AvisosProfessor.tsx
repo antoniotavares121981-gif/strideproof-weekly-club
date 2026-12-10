@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useRouterState } from "@tanstack/react-router";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { novidadesProfessor } from "@/lib/assessoria.functions";
@@ -8,6 +8,7 @@ import { novidadesProfessor } from "@/lib/assessoria.functions";
 /** Atualização leve: não baixa fotos nem planos para avisar o professor. */
 export function AvisosProfessor() {
   const alunoAberto = useRouterState({ select: (s) => s.location.pathname.startsWith("/a/") });
+  const navigate = useNavigate();
   const buscar = useServerFn(novidadesProfessor);
   const anterior = useRef<string | null>(null);
   const { data } = useQuery({
@@ -21,9 +22,10 @@ export function AvisosProfessor() {
   useEffect(() => {
     if (!assinatura) return;
     if (anterior.current && anterior.current !== assinatura && data?.[0]) {
-      toast.success(`Novo treino ou correção de ${data[0].nome} chegou no aplicativo.`, { duration: 7000 });
+      const novo = data[0];
+      toast.success("Tem treino novo do aluno pra você ver.", { duration: 15000, description: novo.nome, className: "!bg-green-600 !text-white !font-sans", action: { label: "ABRIR", onClick: () => navigate({ to: "/alunos/$id", params: { id: novo.aluno_id } }) } });
     }
     anterior.current = assinatura;
-  }, [assinatura, data]);
+  }, [assinatura, data, navigate]);
   return null;
 }

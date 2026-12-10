@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { LINK_PROFESSOR, PROFESSOR_PADRAO } from "@/lib/envios";
 import { Alunos } from "./alunos.index";
 import { CadastroProfessor } from "@/components/CadastroProfessor";
+import { PlanilhaProfessor } from "@/components/PlanilhaProfessor";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/")({
 function Inicio() {
   return (
     <div className="mx-auto max-w-md space-y-5">
+      <PlanilhaProfessor />
       <div className="px-5 pt-6"><Button asChild variant="hero" size="xl" className="h-auto min-h-20 w-full whitespace-normal text-2xl"><Link to="/alunos"><CalendarDays /> 📅 VER TREINO DA SEMANA</Link></Button></div>
       <div className="px-5"><CadastroProfessor /></div>
       <Alunos mostrarBotao={false} />

@@ -18,5 +18,10 @@
 ## Ajustes atuais
 - [x] Pace automático no professor e conferência permanente do plano enviado.
 - [x] Hermes descritivo e variado, sem julgamento de errado.
-- [ ] Exclusão sem código aguarda escolha de entrada segura do professor.
+- [x] Exclusão sem senha, só Sim e Não.
 - [ ] Tolerância numérica aguarda confirmação; 4% foi citado como exemplo.
+
+## Pedido atual
+- [x] Tela inicial: foto grande do professor, "Painel do professor / Planilha de treino" em letra simples e planilha (aluno, data, treino, status).
+- [x] Aviso no aluno "Novo treino" que abre o treino; aviso verde no professor que abre o treino do aluno.
+- [ ] E-mail ao aluno quando o treino é enviado: aguarda resposta sobre site próprio e e-mail no cadastro.
