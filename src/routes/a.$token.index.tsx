@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { CalendarDays, CheckCircle2, ChevronRight, LoaderCircle, Pencil } from "lucide-react";
+import { CalendarDays, CheckCircle2, ChevronRight, LoaderCircle, Pencil, Trophy } from "lucide-react";
 import { useState } from "react";
 
-import { AvaliacaoHermes } from "@/components/Hermes";
+import { AvaliacaoAluno } from "@/components/AvaliacaoAluno";
 import { CadastroAluno } from "@/components/CadastroAluno";
 import { ExcluirTreino } from "@/components/ExcluirTreino";
 import { SalvarTelaInicial } from "@/components/SalvarTelaInicial";
@@ -97,7 +97,7 @@ function MeuTreino() {
                 </Link>
                 <Button asChild variant="hero" size="xl" className="mt-2 h-auto min-h-16 w-full whitespace-normal text-lg"><Link to="/a/$token/$dia" params={{ token, dia: String(i) }} search={{ semana: data.semana }}>ABRIR TREINO NO APLICATIVO</Link></Button>
                 {feito && !feito.avaliacao ? <p role="status" className="flex items-center gap-2 py-3 font-bold"><LoaderCircle className="h-6 w-6 shrink-0 animate-spin" /> 🤖 Hermes está analisando seu treino...</p> : null}
-                {feito?.avaliacao ? <div className="mt-2"><AvaliacaoHermes avaliacao={feito.avaliacao} /></div> : null}
+                {feito?.avaliacao ? <div className="mt-2"><AvaliacaoAluno id={feito.id} token={token} avaliacao={feito.avaliacao} /></div> : null}
                 {feito ? <div className="mt-2 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
                   <Button asChild variant="outline" size="lg" className="h-auto min-h-14 whitespace-normal"><Link to="/a/$token/$dia" params={{ token, dia: String(i) }} search={{ semana: data.semana }}><Pencil /> CORRIGIR TREINO</Link></Button>
                   <ExcluirTreino id={feito.id} token={token} />
@@ -107,6 +107,15 @@ function MeuTreino() {
           })}
         </ul>
       )}
+      <section aria-labelledby="titulo-provas" className="space-y-3">
+        <h2 id="titulo-provas" className="flex items-center gap-2 font-display text-3xl"><Trophy /> SUAS PROVAS</h2>
+        {data.provas.length === 0 ? <p className="rounded-2xl bg-secondary p-4">Nenhuma prova marcada pelo professor.</p> : data.provas.map((prova) => (
+          <div key={prova.id} className="rounded-2xl bg-paper p-4 text-paper-foreground">
+            <p className="text-xl font-bold">{prova.nome}</p>
+            <p>Dia: {new Date(`${prova.data_prova}T12:00:00Z`).toLocaleDateString("pt-BR", { timeZone: "UTC" })}</p>
+          </div>
+        ))}
+      </section>
     </main>
   );
 }

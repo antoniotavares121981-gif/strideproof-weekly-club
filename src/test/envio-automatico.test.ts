@@ -20,6 +20,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 }));
 
 import { enviarFeito } from "@/lib/assessoria.functions";
+import { liberacaoDomingo, semanaAtual } from "@/lib/semanas";
 
 const fotoValida = "data:image/jpeg;base64,/9j/";
 
@@ -39,6 +40,16 @@ describe("envio com Hermes automático", () => {
     expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({
       aluno_id: "aluno", dia: "QUARTA", dia_index: 2, km: "7", tempo: "43min", pace: "6:09", foto: fotoValida, avaliacao: expect.objectContaining({ erros: [] }),
       revisado_em: null, liberar_em: null, envio_cancelado: false,
+    }));
+  });
+
+  it("agenda a avaliação de domingo para 22h sem liberar antes", async () => {
+    mocks.semana.mockResolvedValue({ data: { plano_enviado: [
+      { dia: "DOMINGO", km: "5", tempo: "30min", pace: "6:00", detalhes: "" },
+    ] }, error: null });
+    await enviarFeito({ data: { token: "a".repeat(24), dia_index: 6, km: "5", tempo: "30min", pace: "6:00", foto: fotoValida } });
+    expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({
+      dia: "DOMINGO", revisado_em: expect.any(String), liberar_em: liberacaoDomingo(semanaAtual()),
     }));
   });
 

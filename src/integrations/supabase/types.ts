@@ -79,6 +79,39 @@ export type Database = {
         }
         Relationships: []
       }
+      provas: {
+        Row: {
+          aluno_id: string
+          created_at: string
+          data_prova: string
+          id: string
+          nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          aluno_id: string
+          created_at?: string
+          data_prova: string
+          id?: string
+          nome: string
+        }
+        Update: {
+          aluno_id?: string
+          created_at?: string
+          data_prova?: string
+          id?: string
+          nome?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "provas_aluno_id_fkey"
+            columns: ["aluno_id"]
+            isOneToOne: false
+            referencedRelation: "alunos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       semanas_aluno: {
         Row: {
           aluno_id: string
@@ -123,6 +156,7 @@ export type Database = {
           aluno_id: string
           atualizado_em: string | null
           avaliacao: Json | null
+          avaliacao_vista_em: string | null
           created_at: string
           dia: string
           dia_index: number
@@ -131,6 +165,8 @@ export type Database = {
           id: string
           km: string
           liberar_em: string | null
+          oculto_aluno_em: string | null
+          oculto_professor_em: string | null
           onde_acertei: string
           onde_errei: string
           pace: string
@@ -143,6 +179,7 @@ export type Database = {
           aluno_id: string
           atualizado_em?: string | null
           avaliacao?: Json | null
+          avaliacao_vista_em?: string | null
           created_at?: string
           dia: string
           dia_index: number
@@ -151,6 +188,8 @@ export type Database = {
           id?: string
           km: string
           liberar_em?: string | null
+          oculto_aluno_em?: string | null
+          oculto_professor_em?: string | null
           onde_acertei?: string
           onde_errei?: string
           pace?: string
@@ -162,6 +201,7 @@ export type Database = {
           aluno_id?: string
           atualizado_em?: string | null
           avaliacao?: Json | null
+          avaliacao_vista_em?: string | null
           created_at?: string
           dia?: string
           dia_index?: number
@@ -170,6 +210,8 @@ export type Database = {
           id?: string
           km?: string
           liberar_em?: string | null
+          oculto_aluno_em?: string | null
+          oculto_professor_em?: string | null
           onde_acertei?: string
           onde_errei?: string
           pace?: string

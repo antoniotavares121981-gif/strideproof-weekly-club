@@ -28,6 +28,9 @@ export function RevisaoHermes({ feito, nome }: { feito: Omit<Feito, "foto">; nom
   }
   if (!feito.avaliacao) return null;
   const liberada = avaliacaoLiberada(feito, new Date(agora));
+  // Depois do envio, a conferência some somente do professor; o aluno conserva a avaliação.
+  if (liberada) return null;
+  const domingo = feito.dia === "DOMINGO";
   return <section aria-label={`Conferir avaliação de ${nome}`} style={{ fontFamily: "Arial, Helvetica, sans-serif" }} className="space-y-3 rounded-2xl bg-paper p-4 text-paper-foreground text-base leading-relaxed">
     <p className="text-xl font-bold">{nome}</p>
     <p>Data: {new Date(feito.created_at).toLocaleString("pt-BR", { timeZone: "America/Bahia" })} — {feito.dia}</p>
@@ -35,9 +38,7 @@ export function RevisaoHermes({ feito, nome }: { feito: Omit<Feito, "foto">; nom
     <p>Tempo: {feito.tempo}</p>
     <p>Ritmo: {feito.pace} /km</p>
     <AvaliacaoHermes avaliacao={feito.avaliacao} letraNormal />
-    {liberada ? <p className="font-bold text-success">Avaliação enviada para o aluno.</p> : <>
-      <p>Confira a avaliação. O aluno ainda não recebeu.</p>
-      <Button variant="hero" size="xl" style={{ fontFamily: "Arial, Helvetica, sans-serif" }} className="h-auto min-h-16 w-full whitespace-normal text-base tracking-normal" disabled={ocupado} onClick={enviar}>{ocupado ? "ENVIANDO..." : "ENVIAR AVALIAÇÃO AO ALUNO"}</Button>
-    </>}
+    <p>Confira a avaliação. O aluno ainda não recebeu.</p>
+    {domingo ? <p className="font-bold">Será enviada automaticamente domingo, a partir das 22h.</p> : <Button variant="hero" size="xl" style={{ fontFamily: "Arial, Helvetica, sans-serif" }} className="h-auto min-h-16 w-full whitespace-normal text-base tracking-normal" disabled={ocupado} onClick={enviar}>{ocupado ? "ENVIANDO..." : "ENVIAR AVALIAÇÃO AO ALUNO"}</Button>}
   </section>;
 }

@@ -20,7 +20,7 @@ export function ExcluirTreino({ id, token, semana, limpar = false }: { id: strin
       else await excluir({ data: { id, ...(token ? { token } : {}) } });
       await qc.invalidateQueries();
       setAberto(false);
-      toast.success("Treino apagado para os dois lados.");
+      toast.success("Treino apagado da sua tela.");
     } catch (e) { toast.error(e instanceof Error ? e.message : "Não deu para apagar."); }
     finally { setOcupado(false); }
   }
@@ -28,7 +28,7 @@ export function ExcluirTreino({ id, token, semana, limpar = false }: { id: strin
     <Button variant="outline" className="text-destructive" onClick={() => setAberto(true)}><Trash2 /> {limpar ? "LIMPAR SEMANA" : token ? "APAGAR MEU TREINO" : "EXCLUIR"}</Button>
     {aberto ? <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/95 p-5" role="dialog" aria-modal="true" aria-label="Confirmar exclusão"><div className="w-full max-w-sm space-y-4 rounded-lg border border-border bg-card p-5 text-card-foreground">
       <h2 className="font-display text-3xl">Tem certeza que quer apagar?</h2>
-      <p>{limpar ? "Vai apagar os treinos feitos desta semana para você e para o aluno. O planejamento será mantido." : "Vai apagar pra você e pro professor."}</p>
+      <p>{limpar ? "Os treinos feitos desta semana vão sumir só da sua tela. O aluno continua vendo os registros dele, e o planejamento será mantido." : "O treino vai sumir só da sua tela. A outra pessoa continua vendo o registro dela."}</p>
       <div className="flex flex-wrap gap-2"><Button variant="destructive" disabled={ocupado} onClick={confirmar}>SIM</Button><Button variant="outline" disabled={ocupado} onClick={() => setAberto(false)}>NÃO</Button></div>
     </div></div> : null}
   </>;

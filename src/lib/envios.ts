@@ -93,7 +93,7 @@ export function avaliarHermes(meta: Meta, reg: Registro, nome = "Aluno"): Avalia
   }
   const minimo = paraSegundos(meta.paceMin || meta.paceMax) ?? 0;
   const maximo = paraSegundos(meta.paceMax || meta.paceMin) ?? 0;
-  const ritmoProximo = Boolean(faixa) && ritmo >= minimo - 5 && ritmo <= maximo + 5;
+  const ritmoProximo = Boolean(faixa) && ritmo >= minimo - 3 && ritmo <= maximo + 3;
   if (meta.km !== 0 && faixa) {
     if (ritmoProximo) acertos.push("Pace próximo da meta.");
     else erros.push(`Pace ${ritmo < minimo ? "mais rápido que" : "acima do"} ${faixa}.`);
@@ -123,9 +123,9 @@ export function avaliarHermes(meta: Meta, reg: Registro, nome = "Aluno"): Avalia
   const frasePace = !faixa
     ? `O pace de ${pace} /km vem do tempo total dividido pela distância; sem uma meta numérica de ritmo, não vou classificar sua velocidade.`
     : ritmoProximo ? escolher("ritmo", [
-      `Sua média de ${pace} /km ficou próxima do ${faixa}; os números indicam proximidade com o ritmo proposto.`,
-      `O ritmo calculado foi ${pace} /km e ficou dentro da margem atual para o ${faixa}.`,
-      `Na comparação do pace, ${pace} /km está próximo do ${faixa}, um ponto positivo desta execução.`,
+      `Sua média de ${pace} /km ficou na margem de 3 segundos por km do ${faixa}; os números indicam proximidade com o ritmo proposto.`,
+      `O ritmo calculado foi ${pace} /km e ficou dentro da margem de 3 segundos por km para o ${faixa}.`,
+      `Na comparação do pace, ${pace} /km está na margem de 3 segundos por km do ${faixa}, um ponto positivo desta execução.`,
     ]) : `Sua média foi ${pace} /km, ${ritmo < minimo ? "mais rápida" : "mais lenta"} que o ${faixa}; isso descreve uma diferença de ritmo, sem julgar seu esforço. Confirme o esforço indicado antes de mudar a velocidade.`;
   const tempoMeta = paraSegundos(meta.tempo ?? "");
   const fraseTempo = tempoMeta !== null && tempoMeta > 0

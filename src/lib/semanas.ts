@@ -20,6 +20,13 @@ export function tituloSemana(semana: string): string {
   return `Semana ${fmt(ini)} a ${fmt(fim)}`;
 }
 
+/** Domingo às 22h na Bahia; a semana sempre começa na segunda-feira. */
+export function liberacaoDomingo(semana: string): string {
+  const domingo = new Date(`${semana}T12:00:00Z`);
+  domingo.setUTCDate(domingo.getUTCDate() + 6);
+  return new Date(`${domingo.toISOString().slice(0, 10)}T22:00:00-03:00`).toISOString();
+}
+
 export const ESPERA_HERMES_MS = 120_000;
 export function horarioLiberacao(agora: Date): string {
   return new Date(agora.getTime() + ESPERA_HERMES_MS).toISOString();

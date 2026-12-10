@@ -5,10 +5,10 @@ import { Camera, LoaderCircle, Pencil, Send, X } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { AvaliacaoHermes } from "@/components/Hermes";
+import { AvaliacaoAluno } from "@/components/AvaliacaoAluno";
 import { CadastroAluno } from "@/components/CadastroAluno";
 import { ExcluirTreino } from "@/components/ExcluirTreino";
-import { TopoPagina } from "@/components/TopoPagina";
+import { BotaoVoltarAluno, TopoPagina } from "@/components/TopoPagina";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -119,7 +119,7 @@ function TreinoDia() {
 
   return (
     <main className="mx-auto max-w-md pb-8">
-      <TopoPagina voltar titulo={d.dia} subtitulo={data.nome} />
+      <TopoPagina voltar={<BotaoVoltarAluno token={token} />} titulo={d.dia} subtitulo={data.nome} />
       <div className="space-y-4 px-5">
         <section className="rounded-2xl bg-paper p-4 text-paper-foreground shadow-card">
           <p className="text-sm font-bold text-paper-muted">O QUE VOCÊ TEM QUE FAZER</p>
@@ -128,7 +128,7 @@ function TreinoDia() {
           <p className="text-xl font-bold">Pace: {d.pace} /km</p>
           {d.detalhes ? <p className="mt-2 whitespace-pre-line break-words">{d.detalhes}</p> : null}
         </section>
-        {avaliacao && !editando ? <div ref={resultado} aria-live="polite"><AvaliacaoHermes avaliacao={avaliacao} /></div> : null}
+        {avaliacao && feito && !editando ? <div ref={resultado} aria-live="polite"><AvaliacaoAluno id={feito.id} token={token} avaliacao={avaliacao} /></div> : null}
 
         {feito && !avaliacao ? <p role="status" className="flex items-center gap-2 text-lg font-bold"><LoaderCircle className="h-6 w-6 shrink-0 animate-spin" /> 🤖 Hermes está analisando seu treino...</p> : null}
         {feito && !editando ? <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">

@@ -36,6 +36,20 @@
       "when": 1796384740718,
       "tag": "0004_cadastro_aluno_e_correcoes",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796924960680,
+      "tag": "0005_avaliacao_vista_e_provas",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796925015920,
+      "tag": "0006_exclusao_separada_treinos",
+      "breakpoints": true
     }
   ]
 }

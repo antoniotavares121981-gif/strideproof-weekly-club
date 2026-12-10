@@ -59,6 +59,24 @@ describe("regras", () => {
     expect(a.texto).toContain("2 km a menos");
     expect(a.texto).not.toMatch(/errad[oa]|você está cansado|você terminou confortável/i);
   });
+  it.each([
+    { tempo: "58:20", esperado: "5:50" },
+    { tempo: "58:10", esperado: "5:49" },
+    { tempo: "58:30", esperado: "5:51" },
+  ])("aceita diferença de até 3 segundos do pace 5:50 ($esperado)", ({ tempo }) => {
+    const meta = { ...seg, km: 10, paceMin: "5:50", paceMax: "5:50" };
+    const a = avaliarHermes(meta, { km: "10", tempo, pace: "", em: "" });
+    expect(a.erros).toEqual([]);
+  });
+  it.each(["57:40", "59:00"])("não aceita diferença de 4 segundos do pace 5:50", (tempo) => {
+    const meta = { ...seg, km: 10, paceMin: "5:50", paceMax: "5:50" };
+    expect(avaliarHermes(meta, { km: "10", tempo, pace: "", em: "" }).erros).toHaveLength(1);
+  });
+  it("aceita exatamente 3 segundos para mais e para menos no exemplo 5:50", () => {
+    const meta = { ...seg, km: 10, paceMin: "5:50", paceMax: "5:50" };
+    expect(avaliarHermes(meta, { km: "10", tempo: "58:10", pace: "", em: "" }).erros).toEqual([]);
+    expect(avaliarHermes(meta, { km: "10", tempo: "58:30", pace: "", em: "" }).erros).toEqual([]);
+  });
   it("mantém a avaliação salva estável e varia registros de mesmo desempenho", () => {
     const registro = { km: "10", tempo: "60min", pace: "6:00", em: "2026-12-08T12:00:00Z" };
     const meta = { ...seg, km: 10, paceMin: "6:00", paceMax: "6:00" };

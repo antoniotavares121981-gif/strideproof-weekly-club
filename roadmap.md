@@ -19,10 +19,16 @@
 - [x] Pace automático no professor e conferência permanente do plano enviado.
 - [x] Hermes descritivo e variado, sem julgamento de errado.
 - [x] Exclusão sem senha, só Sim e Não.
-- [ ] Tolerância numérica aguarda confirmação; 4% foi citado como exemplo.
+- [x] Tolerância confirmada de 3 segundos por km para mais ou para menos.
 
 ## Pedido atual
 - [x] Avaliação completa primeiro para o professor, envio ao aluno somente após conferir e aviso verde; fluxo e correção verificados no celular, 44 testes aprovados.
 - [x] Tela inicial: foto grande do professor, "Painel do professor / Planilha de treino" em letra simples e planilha (aluno, data, treino, status).
 - [x] Aviso no aluno "Novo treino" que abre o treino; aviso verde no professor que abre o treino do aluno.
 - [x] Sem e-mail ao aluno por escolha do dono, que não tem site próprio; manter somente os avisos dentro do aplicativo.
+- [x] Avaliação enviada some da conferência do professor, envio único e domingo automático às 22h.
+- [x] Aviso verde quando o aluno vir a avaliação.
+- [x] Exclusão individual de treino no professor e confirmação Sim/Não em todos os apagamentos.
+- [x] Apagar treino esconde somente da tela de quem apagou; a outra pessoa continua vendo.
+- [x] Setas claras entre professor, aluno e escrita do treino.
+- [x] Provas por aluno com data, cadastro no professor, leitura no aluno e exclusão confirmada.

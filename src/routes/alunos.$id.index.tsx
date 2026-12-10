@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { CalendarDays, CheckCircle2, Copy, Send, Smartphone } from "lucide-react";
+import { ArrowRight, CalendarDays, CheckCircle2, Copy, Pencil, Send, Smartphone } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -103,7 +103,10 @@ function TelaAluno() {
 
   return (
     <main className="mx-auto max-w-md">
-      <TopoPagina voltar={<BotaoVoltar to="/alunos" />} titulo={aluno.nome.toUpperCase()} subtitulo={`${aluno.whatsapp}${aluno.objetivo ? ` - Objetivo: ${aluno.objetivo}` : ""}`} />
+      <TopoPagina voltar={<BotaoVoltar to="/alunos" />} titulo={aluno.nome.toUpperCase()} subtitulo={`${aluno.whatsapp}${aluno.objetivo ? ` - Objetivo: ${aluno.objetivo}` : ""}`} acoes={<>
+        <Button asChild variant="secondary" size="icon" className="h-11 w-11 rounded-full" aria-label="Abrir tela do aluno"><Link to="/a/$token" params={{ token: aluno.token }}><ArrowRight /></Link></Button>
+        <Button type="button" variant="secondary" size="icon" className="h-11 w-11 rounded-full" aria-label="Voltar para escrever o treino" onClick={() => document.getElementById("plano-semana")?.scrollIntoView({ behavior: "smooth" })}><Pencil /></Button>
+      </>} />
       <div className="space-y-5 px-5">
         <Button variant="hero" size="xl" className="h-auto min-h-20 w-full whitespace-normal text-2xl" onClick={() => document.getElementById("plano-semana")?.scrollIntoView({ behavior: "smooth" })}><CalendarDays /> 📅 VER TREINO DA SEMANA</Button>
         <ControleSemana semana={data.semana} atual={data.atual} mudar={escolherSemana} historico={data.historico} />
@@ -177,6 +180,7 @@ function TelaAluno() {
                   <p className="mt-2 font-semibold">{f.km.replace(".", ",")} km - {f.tempo}{f.pace ? ` - ${f.pace} /km` : ""}</p>
                   <FotoTreinoProfessor id={f.id} dia={f.dia} />
                 </div>
+                <ExcluirTreino id={f.id} />
                 <RevisaoHermes feito={f} nome={aluno.nome} />
               </div>
             );

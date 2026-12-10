@@ -1,6 +1,6 @@
 export type DiaPlano = { dia: string; tipo?: string | undefined; km: string; tempo?: string | undefined; pace: string; detalhes: string; descanso?: boolean | undefined };
 export type AvaliacaoSalva = { acertos: string[]; erros: string[]; melhorar: string; texto: string; em: string };
-export type Feito = { id: string; dia_index: number; dia: string; km: string; tempo: string; pace: string; foto: string | null; created_at: string; atualizado_em?: string | null; avaliacao: AvaliacaoSalva | null; semana?: string; revisado_em?: string | null; liberar_em?: string | null; envio_cancelado?: boolean; onde_errei?: string; onde_acertei?: string };
+export type Feito = { id: string; dia_index: number; dia: string; km: string; tempo: string; pace: string; foto: string | null; created_at: string; atualizado_em?: string | null; avaliacao: AvaliacaoSalva | null; semana?: string; revisado_em?: string | null; liberar_em?: string | null; envio_cancelado?: boolean; avaliacao_vista_em?: string | null; onde_errei?: string; onde_acertei?: string };
 
 export const DIAS_SEMANA = ["SEGUNDA", "TERÇA", "QUARTA", "QUINTA", "SEXTA", "SÁBADO", "DOMINGO"];
 
