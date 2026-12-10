@@ -6,9 +6,10 @@ import { revisarHermes } from "@/lib/assessoria.functions";
 import { avaliacaoLiberada } from "@/lib/semanas";
 import type { Feito } from "@/lib/treino";
 import { Button } from "@/components/ui/button";
+import { AvaliacaoHermes } from "@/components/Hermes";
 
-/** Professor só libera o resultado; a avaliação do Hermes aparece apenas para o aluno. */
-export function RevisaoHermes({ feito }: { feito: Omit<Feito, "foto"> }) {
+/** Professor confere a avaliação completa antes de liberar para o aluno. */
+export function RevisaoHermes({ feito, nome }: { feito: Omit<Feito, "foto">; nome: string }) {
   const [agora, setAgora] = useState(() => Date.now());
   const [ocupado, setOcupado] = useState(false);
   const revisar = useServerFn(revisarHermes);
@@ -17,11 +18,26 @@ export function RevisaoHermes({ feito }: { feito: Omit<Feito, "foto"> }) {
   async function enviar() {
     if (ocupado) return;
     setOcupado(true);
-    try { await revisar({ data: { id: feito.id, acao: "agora" } }); await qc.invalidateQueries({ queryKey: ["aluno"] }); }
+    try {
+      await revisar({ data: { id: feito.id, acao: "agora" } });
+      await Promise.all([qc.invalidateQueries({ queryKey: ["aluno"] }), qc.invalidateQueries({ queryKey: ["novidades-professor"] })]);
+      toast.success("Avaliação enviada para o aluno.");
+    }
     catch { toast.error("Não deu para enviar o resultado."); }
     finally { setOcupado(false); }
   }
   if (!feito.avaliacao) return null;
-  if (avaliacaoLiberada(feito, new Date(agora))) return <p className="font-bold text-success">Resultado enviado pro aluno.</p>;
-  return <Button variant="whatsapp" size="xl" className="h-auto min-h-16 w-full" disabled={ocupado} onClick={enviar}>ENVIAR RESULTADO</Button>;
+  const liberada = avaliacaoLiberada(feito, new Date(agora));
+  return <section aria-label={`Conferir avaliação de ${nome}`} style={{ fontFamily: "Arial, Helvetica, sans-serif" }} className="space-y-3 rounded-2xl bg-paper p-4 text-paper-foreground text-base leading-relaxed">
+    <p className="text-xl font-bold">{nome}</p>
+    <p>Data: {new Date(feito.created_at).toLocaleString("pt-BR", { timeZone: "America/Bahia" })} — {feito.dia}</p>
+    <p>Distância: {feito.km.replace(".", ",")} km</p>
+    <p>Tempo: {feito.tempo}</p>
+    <p>Ritmo: {feito.pace} /km</p>
+    <AvaliacaoHermes avaliacao={feito.avaliacao} letraNormal />
+    {liberada ? <p className="font-bold text-success">Avaliação enviada para o aluno.</p> : <>
+      <p>Confira a avaliação. O aluno ainda não recebeu.</p>
+      <Button variant="hero" size="xl" style={{ fontFamily: "Arial, Helvetica, sans-serif" }} className="h-auto min-h-16 w-full whitespace-normal text-base tracking-normal" disabled={ocupado} onClick={enviar}>{ocupado ? "ENVIANDO..." : "ENVIAR AVALIAÇÃO AO ALUNO"}</Button>
+    </>}
+  </section>;
 }

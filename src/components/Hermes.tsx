@@ -9,19 +9,19 @@ export function MensagemHermes({ texto }: { texto: string }) {
 }
 
 /** Mesma avaliação para professor e aluno. */
-export function AvaliacaoHermes({ avaliacao }: { avaliacao: AvaliacaoSalva }) {
+export function AvaliacaoHermes({ avaliacao, letraNormal = false }: { avaliacao: AvaliacaoSalva; letraNormal?: boolean }) {
   return (
     <section aria-label="Avaliação do Hermes" className="rounded-2xl border-2 border-primary bg-secondary p-4 text-secondary-foreground">
       <div className="flex items-center gap-3">
         <img src={hermes} alt="Hermes, treinador" width={816} height={816} loading="lazy" className="h-16 w-16 rounded-xl object-cover object-top" />
         <div>
-          <p className="font-display text-2xl leading-none">AVALIAÇÃO DO HERMES</p>
+          <p className={letraNormal ? "text-lg font-bold leading-normal" : "font-display text-2xl leading-none"}>AVALIAÇÃO DO HERMES</p>
           <p className={`text-xs font-bold ${avaliacao.erros.length ? "text-secondary-foreground" : "text-success"}`}>
             {avaliacao.erros.length ? "SEU TREINO EM DETALHES" : "PRÓXIMO DO PLANEJAMENTO"}
           </p>
         </div>
       </div>
-      <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{avaliacao.texto}</p>
+      <p className={`mt-3 whitespace-pre-line leading-relaxed ${letraNormal ? "text-base" : "text-sm"}`}>{avaliacao.texto}</p>
     </section>
   );
 }

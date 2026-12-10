@@ -22,6 +22,7 @@
 - [ ] Tolerância numérica aguarda confirmação; 4% foi citado como exemplo.
 
 ## Pedido atual
+- [x] Avaliação completa primeiro para o professor, envio ao aluno somente após conferir e aviso verde; fluxo e correção verificados no celular, 44 testes aprovados.
 - [x] Tela inicial: foto grande do professor, "Painel do professor / Planilha de treino" em letra simples e planilha (aluno, data, treino, status).
 - [x] Aviso no aluno "Novo treino" que abre o treino; aviso verde no professor que abre o treino do aluno.
 - [x] Sem e-mail ao aluno por escolha do dono, que não tem site próprio; manter somente os avisos dentro do aplicativo.

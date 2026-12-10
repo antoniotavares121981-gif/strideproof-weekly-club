@@ -33,11 +33,12 @@ describe("envio com Hermes automático", () => {
     mocks.insert.mockResolvedValue({ error: null });
   });
 
-  it("salva 7 km em 43 min e pace automático 6:09 com a mesma avaliação entregue ao aluno", async () => {
+  it("salva a avaliação completa de Ana para o professor, sem liberar ao aluno", async () => {
     await enviarFeito({ data: { token: "a".repeat(24), dia_index: 2, km: "7", tempo: "43min", pace: "6:09", foto: fotoValida } });
     expect(mocks.insert).toHaveBeenCalledTimes(1);
     expect(mocks.insert).toHaveBeenCalledWith(expect.objectContaining({
       aluno_id: "aluno", dia: "QUARTA", dia_index: 2, km: "7", tempo: "43min", pace: "6:09", foto: fotoValida, avaliacao: expect.objectContaining({ erros: [] }),
+      revisado_em: null, liberar_em: null, envio_cancelado: false,
     }));
   });
 

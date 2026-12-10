@@ -139,12 +139,12 @@ export const fotoTreinoProfessor = createServerFn({ method: "GET" })
 /** Lista leve para avisar o professor mesmo quando ele não toca na tela. */
 export const novidadesProfessor = createServerFn({ method: "GET" }).handler(async () => {
   const sb = await db();
-  const { data: feitos, error } = await sb.from("treinos_feitos").select("id, aluno_id, dia, km, tempo, pace, created_at, atualizado_em, revisado_em, liberar_em, envio_cancelado").order("created_at", { ascending: false }).limit(30);
+  const { data: feitos, error } = await sb.from("treinos_feitos").select("id, aluno_id, dia_index, dia, km, tempo, pace, created_at, atualizado_em, avaliacao, semana, revisado_em, liberar_em, envio_cancelado").order("created_at", { ascending: false }).limit(30);
   if (error) throw new Error(error.message);
   const { data: alunos, error: ea } = await sb.from("alunos").select("id, nome");
   if (ea) throw new Error(ea.message);
   const nomes = new Map((alunos ?? []).map((a) => [a.id, a.nome]));
-  return (feitos ?? []).map((f) => ({ ...f, nome: nomes.get(f.aluno_id) ?? "Aluno" }));
+  return (feitos ?? []).map((f) => ({ ...(f as unknown as FeitoSemFoto & { aluno_id: string }), nome: nomes.get(f.aluno_id) ?? "Aluno" }));
 });
 
 // ---------- Aluno (pelo link próprio) ----------
@@ -235,10 +235,11 @@ export const enviarFeito = createServerFn({ method: "POST" })
       ),
       em,
     };
-    // Uma gravação disponibiliza o treino e a mesma avaliação nos dois lados.
+    // Salva a avaliação para o professor; o aluno só recebe após envio explícito.
     const { error } = await sb.from("treinos_feitos").insert({
       aluno_id: a.id, semana, dia_index: data.dia_index, dia: diaPlano.dia, km: data.km, tempo: data.tempo, pace, foto: data.foto, onde_errei: data.onde_errei, onde_acertei: data.onde_acertei,
       avaliacao: avaliacao as never,
+      revisado_em: null, liberar_em: null, envio_cancelado: false,
     });
     if (error) throw new Error(error.message);
     return { ok: true };

@@ -177,7 +177,7 @@ function TelaAluno() {
                   <p className="mt-2 font-semibold">{f.km.replace(".", ",")} km - {f.tempo}{f.pace ? ` - ${f.pace} /km` : ""}</p>
                   <FotoTreinoProfessor id={f.id} dia={f.dia} />
                 </div>
-                <RevisaoHermes feito={f} />
+                <RevisaoHermes feito={f} nome={aluno.nome} />
               </div>
             );
           })}

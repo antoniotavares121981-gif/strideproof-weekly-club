@@ -10,7 +10,7 @@ export function AvisosProfessor() {
   const alunoAberto = useRouterState({ select: (s) => s.location.pathname.startsWith("/a/") });
   const navigate = useNavigate();
   const buscar = useServerFn(novidadesProfessor);
-  const anterior = useRef<string | null>(null);
+  const anterior = useRef<Map<string, string> | null>(null);
   const { data } = useQuery({
     queryKey: ["novidades-professor"],
     queryFn: () => buscar(),
@@ -18,14 +18,13 @@ export function AvisosProfessor() {
     refetchInterval: 4000,
     retry: 1,
   });
-  const assinatura = data?.map((f) => `${f.id}:${f.atualizado_em ?? f.created_at}`).join("|") ?? "";
   useEffect(() => {
-    if (!assinatura) return;
-    if (anterior.current && anterior.current !== assinatura && data?.[0]) {
-      const novo = data[0];
-      toast.success("Tem treino novo do aluno pra você ver.", { duration: 15000, description: novo.nome, className: "!bg-green-600 !text-white !font-sans", action: { label: "ABRIR", onClick: () => navigate({ to: "/alunos/$id", params: { id: novo.aluno_id } }) } });
+    if (alunoAberto || !data) return;
+    const novos = data.filter((f) => f.avaliacao && !f.revisado_em && !f.envio_cancelado && anterior.current?.get(f.id) !== (f.atualizado_em ?? f.created_at));
+    for (const novo of novos) {
+      toast.success("Tem avaliação nova do aluno pra você ver.", { duration: 15000, description: novo.nome, className: "!bg-success !text-success-foreground !font-sans", action: { label: "ABRIR", onClick: () => navigate({ to: "/alunos/$id", params: { id: novo.aluno_id } }) } });
     }
-    anterior.current = assinatura;
-  }, [assinatura, data, navigate]);
+    anterior.current = new Map(data.map((f) => [f.id, f.atualizado_em ?? f.created_at]));
+  }, [alunoAberto, data, navigate]);
   return null;
 }

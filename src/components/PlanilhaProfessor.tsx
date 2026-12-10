@@ -4,10 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 
 import hermes from "@/assets/hermes.jpg";
 import { novidadesProfessor } from "@/lib/assessoria.functions";
+import { RevisaoHermes } from "@/components/RevisaoHermes";
+import { avaliacaoLiberada } from "@/lib/semanas";
 
 const letraSimples = { fontFamily: "Arial, Helvetica, sans-serif" };
 
-function status(f: { revisado_em: string | null; liberar_em: string | null; envio_cancelado: boolean | null }) {
+function status(f: { revisado_em?: string | null; liberar_em?: string | null; envio_cancelado?: boolean }) {
   if (!f.revisado_em || f.envio_cancelado || !f.liberar_em) return "Aguardando o professor conferir";
   return new Date(f.liberar_em).getTime() > Date.now() ? "Enviando pro aluno" : "Enviado pro aluno";
 }
@@ -39,6 +41,9 @@ export function PlanilhaProfessor() {
             ))}
           </tbody>
         </table>
+      </div>
+      <div className="space-y-4 text-left">
+        {data?.filter((f) => f.avaliacao && !avaliacaoLiberada(f)).map((f) => <RevisaoHermes key={f.id} feito={f} nome={f.nome} />)}
       </div>
     </section>
   );
