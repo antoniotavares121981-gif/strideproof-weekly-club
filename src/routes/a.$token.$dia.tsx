@@ -62,7 +62,7 @@ function TreinoDia() {
   const resultado = useRef<HTMLDivElement>(null);
   const arquivo = useRef<HTMLInputElement>(null);
   const avaliacaoAtual = data?.feitos.find((x) => x.dia_index === i)?.avaliacao;
-  useAvisoMudanca(data?.semana, avaliacaoAtual ? `${avaliacaoAtual.em}` : null, "O professor liberou a avaliação do Hermes.");
+  useAvisoMudanca(data?.semana, avaliacaoAtual ? `${avaliacaoAtual.em}` : null, "Sua avaliação do Hermes chegou.");
 
   if (isLoading) return <p className="p-6 text-muted-foreground">Carregando...</p>;
   if (!data) return <p className="p-6 text-muted-foreground">Link inválido. Peça um novo link ao professor.</p>;
@@ -128,7 +128,7 @@ function TreinoDia() {
           <p className="text-xl font-bold">Pace: {d.pace} /km</p>
           {d.detalhes ? <p className="mt-2 whitespace-pre-line break-words">{d.detalhes}</p> : null}
         </section>
-        {avaliacao && feito && !editando ? <div ref={resultado} aria-live="polite"><AvaliacaoAluno id={feito.id} token={token} avaliacao={avaliacao} /></div> : null}
+        {avaliacao && feito && !editando ? <div ref={resultado} aria-live="polite"><AvaliacaoAluno id={feito.id} token={token} dia={feito.dia} avaliacao={avaliacao} /></div> : null}
 
         {feito && !avaliacao ? <p role="status" className="flex items-center gap-2 text-lg font-bold"><LoaderCircle className="h-6 w-6 shrink-0 animate-spin" /> 🤖 Hermes está analisando seu treino...</p> : null}
         {feito && !editando ? <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">

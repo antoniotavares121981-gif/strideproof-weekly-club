@@ -353,15 +353,18 @@ export const marcarAvaliacaoVista = createServerFn({ method: "POST" })
   });
 
 export const revisarHermes = createServerFn({ method: "POST" })
-  .validator((i: unknown) => z.object({ id: z.string().uuid(), acao: z.enum(["avaliar", "agora", "cancelar"]) }).parse(i))
+  .validator((i: unknown) => z.object({ id: z.string().uuid(), acao: z.enum(["avaliar", "agora", "cancelar", "abrir"]) }).parse(i))
   .handler(async ({ data }) => {
     const sb = await db();
     const { data: f, error: ef } = await sb.from("treinos_feitos").select("id, dia, semana, avaliacao, revisado_em, liberar_em, envio_cancelado").eq("id", data.id).maybeSingle();
     if (ef) throw new Error(ef.message);
     if (!f?.avaliacao) throw new Error("Avaliação não encontrada.");
-    if (data.acao !== "cancelar" && f.revisado_em && f.liberar_em && !f.envio_cancelado) throw new Error("Esta avaliação já foi enviada.");
+    if (data.acao !== "cancelar" && f.revisado_em && f.liberar_em && !f.envio_cancelado) {
+      if (data.acao === "abrir") return { ok: true };
+      throw new Error("Esta avaliação já foi enviada.");
+    }
     const agora = new Date();
-    const liberar = f.dia === "DOMINGO" ? liberacaoDomingo(f.semana) : data.acao === "agora" ? agora.toISOString() : horarioLiberacao(agora);
+    const liberar = f.dia === "DOMINGO" ? liberacaoDomingo(f.semana) : data.acao === "agora" || data.acao === "abrir" ? agora.toISOString() : horarioLiberacao(agora);
     const alteracao = data.acao === "cancelar" ? { envio_cancelado: true, liberar_em: null } : { revisado_em: f.revisado_em ?? agora.toISOString(), liberar_em: liberar, envio_cancelado: false };
     const { error } = await sb.from("treinos_feitos").update(alteracao).eq("id", data.id);
     if (error) throw new Error(error.message);

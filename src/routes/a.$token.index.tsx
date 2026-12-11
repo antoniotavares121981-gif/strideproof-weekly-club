@@ -49,7 +49,7 @@ function MeuTreino() {
   });
   useAvisoMudanca(data?.semana, data?.enviado_em, "Novo treino", { descricao: "O professor mandou um treino novo pra você.", abrir: () => document.getElementById("dias-semana")?.scrollIntoView({ behavior: "smooth" }), guardarEm: `treino-visto-${token}` });
   const avaliacoes = data?.feitos.filter((f) => f.avaliacao).map((f) => `${f.id}:${f.avaliacao?.em}`).join("|") || null;
-  useAvisoMudanca(data?.semana, avaliacoes, "O professor liberou uma nova avaliação do Hermes.");
+  useAvisoMudanca(data?.semana, avaliacoes, "Sua avaliação do Hermes chegou.");
 
   if (isError && !data) return <div className="space-y-3 p-6"><p className="text-muted-foreground">Não deu pra abrir seu treino agora.</p><Button onClick={() => refetch()}>TENTAR DE NOVO</Button></div>;
   if (isPending) return <p className="p-6 text-muted-foreground">Carregando...</p>;
@@ -97,7 +97,7 @@ function MeuTreino() {
                 </Link>
                 <Button asChild variant="hero" size="xl" className="mt-2 h-auto min-h-16 w-full whitespace-normal text-lg"><Link to="/a/$token/$dia" params={{ token, dia: String(i) }} search={{ semana: data.semana }}>ABRIR TREINO NO APLICATIVO</Link></Button>
                 {feito && !feito.avaliacao ? <p role="status" className="flex items-center gap-2 py-3 font-bold"><LoaderCircle className="h-6 w-6 shrink-0 animate-spin" /> 🤖 Hermes está analisando seu treino...</p> : null}
-                {feito?.avaliacao ? <div className="mt-2"><AvaliacaoAluno id={feito.id} token={token} avaliacao={feito.avaliacao} /></div> : null}
+                {feito?.avaliacao ? <div className="mt-2"><AvaliacaoAluno id={feito.id} token={token} dia={feito.dia} avaliacao={feito.avaliacao} /></div> : null}
                 {feito ? <div className="mt-2 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
                   <Button asChild variant="outline" size="lg" className="h-auto min-h-14 whitespace-normal"><Link to="/a/$token/$dia" params={{ token, dia: String(i) }} search={{ semana: data.semana }}><Pencil /> CORRIGIR TREINO</Link></Button>
                   <ExcluirTreino id={feito.id} token={token} />

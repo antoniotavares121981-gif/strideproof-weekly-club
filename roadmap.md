@@ -22,6 +22,7 @@
 - [x] Tolerância confirmada de 3 segundos por km para mais ou para menos.
 
 ## Pedido atual
+- [ ] Enviar automaticamente ao visualizar o cartão no professor; aluno recebe avaliação completa e “Pronto, professor viu o seu treino”, preservando domingo às 22h.
 - [x] Avaliação completa primeiro para o professor, envio ao aluno somente após conferir e aviso verde; fluxo e correção verificados no celular, 44 testes aprovados.
 - [x] Tela inicial: foto grande do professor, "Painel do professor / Planilha de treino" em letra simples e planilha (aluno, data, treino, status).
 - [x] Aviso no aluno "Novo treino" que abre o treino; aviso verde no professor que abre o treino do aluno.

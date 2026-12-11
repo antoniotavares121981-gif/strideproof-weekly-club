@@ -6,7 +6,7 @@ import { marcarAvaliacaoVista } from "@/lib/assessoria.functions";
 import type { AvaliacaoSalva } from "@/lib/treino";
 
 /** Mostra a avaliação liberada e avisa ao professor que o aluno realmente a abriu. */
-export function AvaliacaoAluno({ id, token, avaliacao }: { id: string; token: string; avaliacao: AvaliacaoSalva }) {
+export function AvaliacaoAluno({ id, token, avaliacao, dia }: { id: string; token: string; avaliacao: AvaliacaoSalva; dia: string }) {
   const marcar = useServerFn(marcarAvaliacaoVista);
   const registrado = useRef("");
   const chave = `${id}:${avaliacao.em}`;
@@ -17,5 +17,5 @@ export function AvaliacaoAluno({ id, token, avaliacao }: { id: string; token: st
       registrado.current = "";
     });
   }, [chave, id, marcar, token]);
-  return <AvaliacaoHermes avaliacao={avaliacao} />;
+  return <div className="space-y-3">{dia !== "DOMINGO" ? <p role="status" className="rounded-xl bg-success p-3 font-bold text-success-foreground">Pronto, professor viu o seu treino.</p> : null}<AvaliacaoHermes avaliacao={avaliacao} /></div>;
 }

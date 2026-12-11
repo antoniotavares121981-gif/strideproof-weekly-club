@@ -54,6 +54,27 @@ describe("avaliação primeiro para o professor", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
+  it("abrir o cartão libera a avaliação imediatamente", async () => {
+    await revisarHermes({ data: { id: "12345678-1234-4234-8234-123456789012", acao: "abrir" } });
+    const envio = mocks.update.mock.calls[0]?.[0];
+    expect(envio).toEqual({ revisado_em: expect.any(String), liberar_em: expect.any(String), envio_cancelado: false });
+    expect(envio.liberar_em).toBe(envio.revisado_em);
+    mocks.feitos.mockResolvedValue({ data: [{ id: "registro", avaliacao, ...envio }], error: null });
+    expect((await treinoDoAluno({ data: { token: "a".repeat(24) } }))?.feitos[0]?.avaliacao).toEqual(avaliacao);
+  });
+
+  it("reabrir não reenvia nem altera uma avaliação liberada", async () => {
+    mocks.registro.mockResolvedValue({ data: { id: "registro", avaliacao, revisado_em: "2026-12-10T12:00:00Z", liberar_em: "2026-12-10T12:00:00Z", envio_cancelado: false }, error: null });
+    await expect(revisarHermes({ data: { id: "12345678-1234-4234-8234-123456789012", acao: "abrir" } })).resolves.toEqual({ ok: true });
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("abrir domingo mantém o horário das 22h da Bahia", async () => {
+    mocks.registro.mockResolvedValue({ data: { id: "registro", avaliacao, dia: "DOMINGO", semana: "2026-12-07", revisado_em: null }, error: null });
+    await revisarHermes({ data: { id: "12345678-1234-4234-8234-123456789012", acao: "abrir" } });
+    expect(mocks.update).toHaveBeenCalledWith(expect.objectContaining({ liberar_em: "2026-12-14T01:00:00.000Z" }));
+  });
+
   it("apagar no professor esconde só do professor, sem apagar o registro", async () => {
     await excluirTreino({ data: { id: "12345678-1234-4234-8234-123456789012" } });
     expect(mocks.update).toHaveBeenCalledWith({ oculto_professor_em: expect.any(String) });
